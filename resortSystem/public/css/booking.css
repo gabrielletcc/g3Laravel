@@ -82,6 +82,19 @@ body.bk-page {
     color: var(--bk-gold-light);
 }
 
+.site-logo img {
+    display: block;
+    height: 46px;
+    width: auto;
+}
+
+.site-footer-logo img,
+.pg-intro-logo img {
+    display: block;
+    width: 210px;
+    height: auto;
+}
+
 .site-footer-mark {
     font-family: var(--bk-serif);
     font-size: 48px;

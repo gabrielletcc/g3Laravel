@@ -14,5 +14,13 @@ class Accommodation extends Model
         'capacity',
         'price_per_night',
         'availability_status',
+        'category',
+        'villa_type',
+        'min_guests',
+        'size_sqm',
+        'bed_setup',
+        'overview',
+        'highlights',
+        'image_path',
     ];
 }

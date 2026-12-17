@@ -21,8 +21,7 @@
 
     <section class="pg-intro">
         <div class="pg-intro-logo">
-            <span class="site-footer-mark">C</span>
-            <span class="site-footer-name">Casa de Luna</span>
+            <img src="{{ asset('images/logo-full.png') }}" alt="Casa de Luna">
         </div>
         <p>Welcome to Casa de Luna, a serene sanctuary designed for those seeking comfort, quiet luxury, and a soft reset from the everyday. Nestled in a peaceful setting, our resort draws inspiration from the natural rhythm and calm of the night sky&mdash;offering a haven where time slows down and genuine relaxation takes center stage.</p>
         <p>Founded on the idea of simple elegance, Casa de Luna blends thoughtful architectural details with warm, attentive hospitality. Whether you are unwinding by the pool under a blanket of stars, sharing a quiet evening on your private terrace, or simply listening to the gentle hum of nature, every corner of the property is crafted to make you feel completely at home.</p>

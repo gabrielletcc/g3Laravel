@@ -14,6 +14,8 @@ class Package extends Model
         'description',
         'price',
         'inclusions_details',
+        'max_guests',
+        'image_path',
     ];
 
     protected $casts = [

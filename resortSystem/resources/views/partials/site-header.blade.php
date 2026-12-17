@@ -1,5 +1,5 @@
 <header class="site-header">
-    <a href="{{ route('home') }}" class="site-logo" aria-label="Casa de Luna home">C</a>
+    <a href="{{ route('home') }}" class="site-logo" aria-label="Casa de Luna home"><img src="{{ asset('images/logo-icon.png') }}" alt="Casa de Luna"></a>
     <nav class="site-nav">
         <a href="{{ route('home') }}">home</a>
         <a href="{{ route('villas.index') }}">villas</a>

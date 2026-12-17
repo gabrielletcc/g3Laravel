@@ -12,5 +12,10 @@ class Amenity extends Model
         'amenity_name',
         'description',
         'price_per_use',
+        'overview',
+        'unit_label',
+        'counter_label',
+        'guests_per_unit',
+        'image_path',
     ];
 }

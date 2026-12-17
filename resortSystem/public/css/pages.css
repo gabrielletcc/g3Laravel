@@ -16,7 +16,7 @@ body.pg-page {
     content: "";
     position: absolute;
     inset: 0;
-    background: rgba(255, 255, 255, 0.18);
+    background: transparent;
 }
 
 .pg-hero > * {
@@ -57,7 +57,7 @@ body.pg-page {
 }
 
 .pg-hero-villas::before {
-    background: rgba(255, 255, 255, 0.55);
+    background: linear-gradient(rgba(255, 255, 255, 0) 15%, rgba(255, 255, 255, 0.45) 45%, rgba(255, 255, 255, 0.45) 85%, rgba(255, 255, 255, 0) 100%);
 }
 
 .pg-hero-villas h1 {

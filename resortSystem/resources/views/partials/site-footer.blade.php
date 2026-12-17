@@ -1,7 +1,6 @@
 <footer class="site-footer">
     <div class="site-footer-logo">
-        <span class="site-footer-mark">C</span>
-        <span class="site-footer-name">Casa de Luna</span>
+        <img src="{{ asset('images/logo-full.png') }}" alt="Casa de Luna">
     </div>
     <nav class="site-nav">
         <a href="{{ route('home') }}">home</a>
