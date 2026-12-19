@@ -90,4 +90,37 @@ class CustomerAccountTest extends TestCase
             ->post(route('password.email'), ['identity' => ''])
             ->assertSessionHasErrors('identity');
     }
+
+    public function test_reset_link_page_matches_the_side_the_account_belongs_to(): void
+    {
+        $guest = User::factory()->create(['email' => 'tom@email.com']);
+        $staff = User::factory()->employee()->create(['email' => 'desk@casadeluna.ph']);
+
+        $this->get(route('password.reset', ['token' => 'abc', 'email' => $guest->email]))
+            ->assertOk()
+            ->assertSee('customer.css')
+            ->assertSee('value="tom@email.com"', false);
+
+        $this->get(route('password.reset', ['token' => 'abc', 'email' => $staff->email]))
+            ->assertOk()
+            ->assertSee('admin.css');
+
+        // Unknown or missing email: the customer page, which reveals nothing.
+        $this->get(route('password.reset', ['token' => 'abc']))->assertOk()->assertSee('customer.css');
+    }
+
+    public function test_customers_can_reset_their_password_from_the_link(): void
+    {
+        $guest = User::factory()->create(['email' => 'tom@email.com']);
+        $token = \Illuminate\Support\Facades\Password::createToken($guest);
+
+        $this->post(route('password.store'), [
+            'token' => $token,
+            'email' => 'tom@email.com',
+            'password' => 'newpass123',
+            'password_confirmation' => 'newpass123',
+        ])->assertRedirect(route('login'))->assertSessionHas('status');
+
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('newpass123', $guest->fresh()->password));
+    }
 }
