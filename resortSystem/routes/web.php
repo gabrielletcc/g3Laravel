@@ -47,6 +47,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/create-account', [RegisterController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
 
     // Forgot password: the email links to password.reset.
+    Route::view('/forgot-password', 'customer.auth.forgot-password')->name('password.request');
     Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])->middleware('throttle:5,1')->name('password.email');
     Route::get('/reset-password/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
     Route::post('/reset-password', [ResetPasswordController::class, 'store'])->name('password.store');

@@ -65,4 +65,29 @@ class CustomerAccountTest extends TestCase
         User::factory()->admin()->create(['username' => 'boss']);
         $this->post(route('login.attempt'), ['login' => 'boss', 'password' => 'password'])->assertRedirect(route('admin.dashboard'));
     }
+
+    public function test_forgot_password_page_sends_a_reset_link_without_revealing_accounts(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $user = User::factory()->create(['username' => 'tomblyth', 'email' => 'tom@email.com']);
+
+        $this->get(route('login'))->assertSee(route('password.request'));
+        $this->get(route('password.request'))->assertOk()->assertSee('Send reset link');
+
+        $this->from(route('password.request'))
+            ->post(route('password.email'), ['identity' => 'tomblyth'])
+            ->assertRedirect(route('password.request'))
+            ->assertSessionHas('status');
+        \Illuminate\Support\Facades\Notification::assertSentTo($user, \Illuminate\Auth\Notifications\ResetPassword::class);
+
+        // An unknown account gets the very same answer.
+        $this->from(route('password.request'))
+            ->post(route('password.email'), ['identity' => 'nobody@email.com'])
+            ->assertRedirect(route('password.request'))
+            ->assertSessionHas('status');
+
+        $this->from(route('password.request'))
+            ->post(route('password.email'), ['identity' => ''])
+            ->assertSessionHasErrors('identity');
+    }
 }
