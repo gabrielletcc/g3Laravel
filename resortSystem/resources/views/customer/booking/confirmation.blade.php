@@ -8,6 +8,8 @@
         $guestParts[] = $reservation->children . ' ' . ($reservation->children === 1 ? 'child' : 'children');
     }
     $payment = $paymentMethods[$reservation->payment_method][0] ?? $reservation->payment_method;
+    $isPaid = $reservation->isPaid();
+    $isBankTransfer = $reservation->payment_method === 'bank_transfer';
 @endphp
 
 @section('content')
@@ -28,7 +30,13 @@
                     <p class="cl-receipt-id">CDL-{{ str_pad($reservation->reservation_id, 6, '0', STR_PAD_LEFT) }}</p>
                 </div>
                 <span class="cl-status cl-status--{{ $reservation->status }}">
-                    {{ $reservation->status === 'pending' ? 'Pending payment' : ucfirst($reservation->status) }}
+                    @if ($isPaid && $reservation->status === 'pending')
+                        Paid &middot; awaiting approval
+                    @elseif ($reservation->status === 'pending')
+                        Pending payment
+                    @else
+                        {{ ucfirst($reservation->status) }}
+                    @endif
                 </span>
             </header>
 
@@ -75,6 +83,22 @@
                 <div><dt>Payment method</dt><dd>{{ $payment }}</dd></div>
                 <div><dt>Booked on</dt><dd>{{ $reservation->created_at->format('M j, Y') }}</dd></div>
             </dl>
+
+            {{-- Payment status --}}
+            <div class="cl-receipt-payment" style="padding: 1rem 1.5rem;">
+                @if (session('error'))
+                    <p style="color: #b91c1c;">{{ session('error') }}</p>
+                @endif
+
+                @if ($isPaid)
+                    <p><strong>Payment received &#10003;</strong> Thank you! Our team will review and approve your reservation shortly.</p>
+                @elseif ($isBankTransfer)
+                    <p>We're holding your reservation until your bank transfer is verified.</p>
+                @else
+                    <p>We're confirming your payment. This can take a moment. If you haven't paid yet, you can complete it below.</p>
+                    <a href="{{ route('payment.start', $reservation->reservation_id) }}" class="cl-btn cl-btn--ink">Pay now</a>
+                @endif
+            </div>
         </article>
 
         <div class="cl-receipt-actions">

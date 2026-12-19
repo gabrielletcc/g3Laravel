@@ -5,6 +5,13 @@
     <td>{{ $reservation->check_in_date->format('M j, Y') }}</td>
     <td>{{ $reservation->check_out_date->format('M j, Y') }}</td>
     <td>₱{{ number_format($reservation->total_price) }}</td>
-    <td class="js-status">@include('admin.partials.status-chip', ['status' => $reservation->status])</td>
+    <td class="js-status">
+        @include('admin.partials.status-chip', ['status' => $reservation->status])
+        @if ($reservation->isPaid())
+            <span class="...">Paid</span>
+        @else
+            <span class="...">Unpaid</span>
+        @endif
+    </td>
     <td class="ad-actions js-actions" data-mode="full">@include('admin.partials.reservation-actions')</td>
 </tr>
