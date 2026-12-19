@@ -24,8 +24,12 @@ class PaymentController extends Controller
         $reference = 'reservation-' . $reservation->reservation_id . '-' . time();
 
         $customer = [
-            'reference_id' => 'guest-' . $reservation->reservation_id,
-            'type'         => 'INDIVIDUAL',
+            'reference_id'      => 'guest-' . $reservation->reservation_id,
+            'type'              => 'INDIVIDUAL',
+            'individual_detail' => [
+                'given_names' => $reservation->first_name ?: 'Guest',
+                'surname'     => $reservation->last_name ?: 'Guest',
+            ],
         ];
         if ($reservation->guest_email) {
             $customer['email'] = $reservation->guest_email;
@@ -45,10 +49,13 @@ class PaymentController extends Controller
             ]);
 
         if ($response->failed()) {
-            Log::error('Xendit session failed', $response->json() ?? []);
+            Log::error('Xendit session failed', [
+                'status' => $response->status(),
+                'body'   => $response->json(),
+            ]);
             return redirect()
                 ->route('booking.confirmation', $reservation->reservation_id)
-                ->with('error', 'Hindi ma-start ang payment. Subukan ulit.');
+                ->with('error', 'We couldn\'t start your payment. Please try again.');
         }
 
         Payment::create([
@@ -64,7 +71,7 @@ class PaymentController extends Controller
 
     public function webhook(Request $request)
     {
-        // Verify na galing talaga sa Xendit
+        // Verify the request really came from Xendit
         if (! hash_equals(
             (string) config('services.xendit.webhook_token'),
             (string) $request->header('x-callback-token')
