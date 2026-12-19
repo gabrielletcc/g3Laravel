@@ -16,6 +16,18 @@ class Reservation extends Model
         'check_out_date',
         'total_price',
         'status',
+        'package_id',
+        'rooms',
+        'adults',
+        'children',
+        'first_name',
+        'last_name',
+        'email',
+        'mobile_number',
+        'special_requests',
+        'payment_method',
+        'villa_total',
+        'package_price',
     ];
 
     protected $casts = [

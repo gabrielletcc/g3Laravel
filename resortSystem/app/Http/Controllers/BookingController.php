@@ -1,0 +1,313 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Accommodation;
+use App\Models\Amenity;
+use App\Models\Package;
+use App\Models\Reservation;
+use App\Models\ReservationExperience;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class BookingController extends Controller
+{
+    public const PAYMENT_METHODS = [
+        'card' => ['Credit/debit card', 'VISA, Mastercard'],
+        'gcash' => ['GCash', 'Pay with your GCash wallet'],
+        'maya' => ['Maya', 'Pay with your Maya wallet'],
+        'bank_transfer' => ['Bank Transfer', 'Reservation held until payment is verified'],
+    ];
+
+    public function search(Request $request)
+    {
+        if ($request->filled('villa')) {
+            $villa = Accommodation::find($request->input('villa'));
+            if ($villa) {
+                session(['preferred_villa' => $villa->accommodation_id]);
+            }
+        }
+
+        $booking = session('booking', []);
+
+        return view('BookWithUs', compact('booking'));
+    }
+
+    public function villas(Request $request)
+    {
+        if ($request->has('check_in_date')) {
+            $validated = $request->validate([
+                'check_in_date' => 'required|date|after_or_equal:today',
+                'check_out_date' => 'required|date|after:check_in_date',
+                'rooms' => 'required|integer|min:1|max:10',
+                'adults' => 'required|integer|min:1|max:20',
+                'children' => 'required|integer|min:0|max:10',
+            ]);
+
+            $booking = array_merge(session('booking', []), $validated);
+
+            if (session()->has('preferred_villa')) {
+                $booking['accommodation_id'] = session()->pull('preferred_villa');
+            }
+
+            if (isset($booking['accommodation_id'])) {
+                $villa = Accommodation::find($booking['accommodation_id']);
+                if (! $villa || $villa->capacity < $booking['adults'] + $booking['children']) {
+                    unset($booking['accommodation_id']);
+                }
+            }
+
+            session(['booking' => $booking]);
+        }
+
+        $booking = session('booking');
+        if (! $booking) {
+            return redirect()->route('booking.search');
+        }
+
+        $guests = $booking['adults'] + $booking['children'];
+        $nights = $this->nights($booking);
+        $sort = $request->input('sort', 'recommended');
+
+        $totalVillas = Accommodation::where('availability_status', 'available')->count();
+
+        $villas = Accommodation::query()
+            ->where('availability_status', 'available')
+            ->where('capacity', '>=', $guests)
+            ->when($sort === 'price', function ($query) {
+                $query->orderBy('price_per_night');
+            })
+            ->when($sort === 'capacity', function ($query) {
+                $query->orderByDesc('capacity');
+            })
+            ->orderBy('accommodation_id')
+            ->get();
+
+        $selected = $villas->firstWhere('accommodation_id', $booking['accommodation_id'] ?? null);
+
+        return view('ChooseVilla', compact('booking', 'villas', 'totalVillas', 'guests', 'nights', 'sort', 'selected'));
+    }
+
+    public function selectVilla(Request $request)
+    {
+        $booking = session('booking');
+        if (! $booking) {
+            return redirect()->route('booking.search');
+        }
+
+        $validated = $request->validate([
+            'accommodation_id' => 'required|integer|exists:accommodations,accommodation_id',
+        ]);
+
+        $villa = Accommodation::findOrFail($validated['accommodation_id']);
+        if ($villa->capacity < $booking['adults'] + $booking['children']) {
+            return back()->withErrors(['accommodation_id' => 'This villa does not fit your group.']);
+        }
+
+        $booking['accommodation_id'] = $villa->accommodation_id;
+        session(['booking' => $booking]);
+
+        return redirect()->route('booking.villas', ['sort' => $request->input('sort', 'recommended')]);
+    }
+
+    public function experiences()
+    {
+        $booking = session('booking');
+        if (! $booking || empty($booking['accommodation_id'])) {
+            return redirect()->route('booking.villas');
+        }
+
+        $summary = $this->buildSummary($booking);
+        $packages = Package::orderBy('package_id')->get();
+        $experiences = Amenity::orderBy('amenity_id')->get();
+
+        return view('PackagesExperiences', compact('booking', 'summary', 'packages', 'experiences'));
+    }
+
+    public function saveExperiences(Request $request)
+    {
+        $booking = session('booking');
+        if (! $booking || empty($booking['accommodation_id'])) {
+            return redirect()->route('booking.villas');
+        }
+
+        $validated = $request->validate([
+            'package_id' => 'nullable|integer|exists:packages,package_id',
+            'experiences' => 'nullable|array',
+            'experiences.*' => 'integer|min:0|max:50',
+        ]);
+
+        $validIds = Amenity::pluck('amenity_id')->all();
+        $chosen = [];
+        foreach ($validated['experiences'] ?? [] as $amenityId => $quantity) {
+            if ($quantity > 0 && in_array((int) $amenityId, $validIds)) {
+                $chosen[(int) $amenityId] = (int) $quantity;
+            }
+        }
+
+        $booking['package_id'] = $validated['package_id'] ?? null;
+        $booking['experiences'] = $chosen;
+        session(['booking' => $booking]);
+
+        return redirect()->route('booking.guest-details');
+    }
+
+    public function guestDetails()
+    {
+        $booking = session('booking');
+        if (! $booking || empty($booking['accommodation_id'])) {
+            return redirect()->route('booking.villas');
+        }
+
+        $summary = $this->buildSummary($booking);
+        $paymentMethods = self::PAYMENT_METHODS;
+
+        return view('GuestDetails', compact('booking', 'summary', 'paymentMethods'));
+    }
+
+    public function confirm(Request $request)
+    {
+        $booking = session('booking');
+        if (! $booking || empty($booking['accommodation_id'])) {
+            return redirect()->route('booking.villas');
+        }
+
+        $validated = $request->validate([
+            'first_name' => 'required|string|max:50',
+            'last_name' => 'required|string|max:50',
+            'email' => 'required|email|max:100',
+            'mobile_number' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9 ]{7,20}$/'],
+            'special_requests' => 'nullable|string|max:500',
+            'payment_method' => 'required|in:' . implode(',', array_keys(self::PAYMENT_METHODS)),
+            'create_account' => 'nullable|boolean',
+            'terms' => 'accepted',
+        ]);
+
+        $summary = $this->buildSummary($booking);
+
+        $reservation = DB::transaction(function () use ($validated, $booking, $summary) {
+            $userId = null;
+            if (! empty($validated['create_account'])) {
+                $user = User::firstOrCreate(
+                    ['email' => $validated['email']],
+                    [
+                        'name' => $validated['first_name'] . ' ' . $validated['last_name'],
+                        'password' => Str::random(32),
+                    ]
+                );
+                $userId = $user->id;
+            }
+
+            $reservation = Reservation::create([
+                'user_id' => $userId,
+                'accommodation_id' => $booking['accommodation_id'],
+                'package_id' => $summary['package']->package_id ?? null,
+                'check_in_date' => $booking['check_in_date'],
+                'check_out_date' => $booking['check_out_date'],
+                'rooms' => $booking['rooms'],
+                'adults' => $booking['adults'],
+                'children' => $booking['children'],
+                'first_name' => $validated['first_name'],
+                'last_name' => $validated['last_name'],
+                'email' => $validated['email'],
+                'mobile_number' => $validated['mobile_number'],
+                'special_requests' => $validated['special_requests'] ?? null,
+                'payment_method' => $validated['payment_method'],
+                'villa_total' => $summary['villaTotal'],
+                'package_price' => $summary['packageTotal'],
+                'total_price' => $summary['total'],
+                'status' => 'pending',
+            ]);
+
+            foreach ($summary['experiences'] as $experience) {
+                ReservationExperience::create([
+                    'reservation_id' => $reservation->reservation_id,
+                    'amenity_id' => $experience->amenity_id,
+                    'quantity' => $experience->quantity,
+                    'unit_price' => $experience->price_per_use,
+                    'subtotal' => $experience->subtotal,
+                ]);
+            }
+
+            return $reservation;
+        });
+
+        session()->forget('booking');
+        session(['last_reservation_id' => $reservation->reservation_id]);
+
+        return redirect()->route('booking.confirmation', $reservation->reservation_id);
+    }
+
+    public function confirmation($id)
+    {
+        abort_unless((int) session('last_reservation_id') === (int) $id, 404);
+
+        $reservation = Reservation::query()
+            ->select(
+                'reservations.*',
+                'accommodations.accommodation_name',
+                'accommodations.villa_type',
+                'accommodations.price_per_night',
+                'accommodations.image_path',
+                'packages.package_name',
+                'packages.max_guests'
+            )
+            ->join('accommodations', 'accommodations.accommodation_id', '=', 'reservations.accommodation_id')
+            ->leftJoin('packages', 'packages.package_id', '=', 'reservations.package_id')
+            ->where('reservations.reservation_id', $id)
+            ->firstOrFail();
+
+        $experiences = ReservationExperience::query()
+            ->select('reservation_experiences.*', 'amenities.amenity_name', 'amenities.unit_label')
+            ->join('amenities', 'amenities.amenity_id', '=', 'reservation_experiences.amenity_id')
+            ->where('reservation_experiences.reservation_id', $id)
+            ->get();
+
+        $nights = (int) $reservation->check_in_date->diffInDays($reservation->check_out_date);
+        $paymentMethods = self::PAYMENT_METHODS;
+
+        return view('BookingConfirmation', compact('reservation', 'experiences', 'nights', 'paymentMethods'));
+    }
+
+    private function nights(array $booking): int
+    {
+        return (int) Carbon::parse($booking['check_in_date'])->diffInDays(Carbon::parse($booking['check_out_date']));
+    }
+
+    private function buildSummary(array $booking): array
+    {
+        $nights = $this->nights($booking);
+        $villa = Accommodation::find($booking['accommodation_id'] ?? null);
+        $package = empty($booking['package_id']) ? null : Package::find($booking['package_id']);
+
+        $chosen = $booking['experiences'] ?? [];
+        $experiences = Amenity::whereIn('amenity_id', array_keys($chosen))
+            ->orderBy('amenity_id')
+            ->get()
+            ->map(function ($experience) use ($chosen) {
+                $experience->quantity = $chosen[$experience->amenity_id];
+                $experience->subtotal = $experience->price_per_use * $experience->quantity;
+
+                return $experience;
+            });
+
+        $villaTotal = $villa ? $villa->price_per_night * $nights : 0;
+        $packageTotal = $package ? (float) $package->price : 0;
+        $experiencesTotal = $experiences->sum('subtotal');
+
+        return [
+            'nights' => $nights,
+            'guests' => $booking['adults'] + $booking['children'],
+            'villa' => $villa,
+            'package' => $package,
+            'experiences' => $experiences,
+            'villaTotal' => $villaTotal,
+            'packageTotal' => $packageTotal,
+            'experiencesTotal' => $experiencesTotal,
+            'total' => $villaTotal + $packageTotal + $experiencesTotal,
+        ];
+    }
+}
