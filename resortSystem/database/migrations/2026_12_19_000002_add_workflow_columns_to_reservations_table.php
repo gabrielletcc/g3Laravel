@@ -5,10 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Reservation workflow used by the admin side:
- * pending → approved → checked_in → checked_out, or pending → declined, or cancelled.
- */
+
 return new class extends Migration
 {
     private const OLD = ['pending', 'confirmed', 'cancelled'];
@@ -17,7 +14,6 @@ return new class extends Migration
 
     public function up(): void
     {
-        // 1. Allow both old and new values, 2. move "confirmed" to "approved", 3. drop "confirmed".
         $this->setStatuses(array_unique([...self::OLD, ...self::NEW]));
         DB::table('reservations')->where('status', 'confirmed')->update(['status' => 'approved']);
         $this->setStatuses(self::NEW);
@@ -52,6 +48,14 @@ return new class extends Migration
 
     private function setStatuses(array $values): void
     {
+        if (DB::getDriverName() === 'pgsql') {
+            $list = implode(', ', array_map(fn ($v) => "'" . $v . "'", $values));
+            DB::statement('ALTER TABLE reservations DROP CONSTRAINT IF EXISTS reservations_status_check');
+            DB::statement("ALTER TABLE reservations ADD CONSTRAINT reservations_status_check CHECK (status IN ($list))");
+
+            return;
+        }
+
         Schema::table('reservations', function (Blueprint $table) use ($values) {
             $table->enum('status', array_values($values))->default('pending')->change();
         });

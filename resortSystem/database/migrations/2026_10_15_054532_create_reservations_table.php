@@ -18,7 +18,7 @@ return new class extends Migration
             $table->dateTime("check_in_date");
             $table->dateTime("check_out_date");
             $table->decimal("total_price", 10, 2);
-            $table->enum("status", ["pending", "confirmed", "cancelled"])->default("pending");
+            $table->string("status", 20)->default("pending");
             $table->timestamps();
         });
     }

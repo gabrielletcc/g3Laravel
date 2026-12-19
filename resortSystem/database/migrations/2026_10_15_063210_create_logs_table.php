@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('logs', function (Blueprint $table) {
             $table->id('logs_id');
-            $table->string('user_id')->foreign()->references('user_id')->on('users');
+            $table->unsignedBigInteger('user_id')->nullable();
             $table->string('action');
             $table->dateTime('dateTime');
             $table->timestamps();
