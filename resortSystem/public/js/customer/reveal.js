@@ -1,6 +1,8 @@
 /*
  * Scroll reveal: anything marked data-reveal fades in when it scrolls into
- * view, once. Styling lives in customer.css under "Scroll reveal".
+ * view. By default it happens once. Elements marked data-reveal="repeat"
+ * hide again when they leave the screen and fade in again on the next
+ * scroll. Styling lives in customer.css under "Scroll reveal".
  * Elements stay visible if this script never runs: the layout only hides them
  * once <html> has the "cl-js" class.
  */
@@ -12,6 +14,10 @@ document.addEventListener('DOMContentLoaded', function () {
         el.classList.add('is-revealed');
     }
 
+    function repeats(el) {
+        return el.getAttribute('data-reveal') === 'repeat';
+    }
+
     if (!('IntersectionObserver' in window)) {
         items.forEach(reveal);
         return;
@@ -19,9 +25,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var observer = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            reveal(entry.target);
-            observer.unobserve(entry.target);
+            var el = entry.target;
+
+            if (entry.isIntersecting) {
+                reveal(el);
+                if (!repeats(el)) observer.unobserve(el);
+            } else if (repeats(el)) {
+                el.classList.remove('is-revealed');
+            }
         });
     }, {
         threshold: 0.18,

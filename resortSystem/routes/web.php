@@ -19,6 +19,11 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\Customer\ReservationController as CustomerReservationController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\GoogleAuthController;
+
+//Google OAuth routes
+Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
 
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/villas', [PageController::class, 'villas'])->name('villas.index');
@@ -34,11 +39,8 @@ Route::get('/book-with-us/guest-details', [BookingController::class, 'guestDetai
 Route::post('/book-with-us/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
 Route::get('/book-with-us/confirmation/{id}', [BookingController::class, 'confirmation'])->name('booking.confirmation');
 
-/*
-|--------------------------------------------------------------------------
-| Accounts: guest sign-in, registration, passwords
-|--------------------------------------------------------------------------
-*/
+//Accounts: guest sign-in, registration, passwords
+
 Route::middleware('guest')->group(function () {
     Route::view('/sign-in', 'customer.auth.sign-in')->name('login');
     Route::post('/sign-in', [CustomerLoginController::class, 'store'])->middleware('throttle:10,1')->name('login.attempt');
@@ -61,11 +63,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/account/password', [ChangePasswordController::class, 'update'])->name('password.change.update');
 });
 
-/*
-|--------------------------------------------------------------------------
-| Customer account: a guest's own reservations
-|--------------------------------------------------------------------------
-*/
+//Customer account
+
 Route::middleware(['auth', 'role:customer', 'password.changed'])
     ->prefix('my-reservations')
     ->name('account.reservations.')
@@ -76,12 +75,8 @@ Route::middleware(['auth', 'role:customer', 'password.changed'])
         Route::patch('/{reservation}/cancel', 'cancel')->name('cancel');
     });
 
-/*
-|--------------------------------------------------------------------------
-| Admin side
-|--------------------------------------------------------------------------
-| Staff only (admin + employee). Users and Logs are admin only.
-*/
+//Admin side | Staff only (admin + employee). Users and Logs are admin only.
+
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('/login', [StaffLoginController::class, 'create'])->name('login');

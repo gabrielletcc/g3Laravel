@@ -588,14 +588,14 @@ textarea.cl-input { resize: vertical; min-height: 120px; line-height: 1.6; }
 .cl-facilities {
     display: flex; flex-wrap: wrap; justify-content: center;
     max-width: 1040px; margin: 32px auto 0;
-    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    /* border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); */
 }
 .cl-facility {
     flex: 1 1 0; min-width: 0;
     display: flex; flex-direction: column; align-items: center; gap: 16px;
     padding: 34px 8px 30px;
 }
-.cl-facility + .cl-facility { border-left: 1px solid var(--line); }
+/* .cl-facility + .cl-facility { border-left: 1px solid var(--line); } */
 .cl-facility-ring {
     display: grid; place-items: center;
     width: 76px; height: 76px; border-radius: 50%;
@@ -1074,3 +1074,48 @@ textarea.cl-input { resize: vertical; min-height: 120px; line-height: 1.6; }
     .cl-segmented a { flex: 1; padding: 12px 8px; text-align: center; }
     .cl-ph--dark .cl-ph-label { right: 12px; top: 12px; }
 }
+
+.cl-facilities { border-top: 0; border-bottom: 0; gap: 8px; max-width: 1100px; }
+.cl-facility + .cl-facility { border-left: 0; }
+.cl-facility { padding: 28px 12px; }
+.cl-facility-ring { width: 88px; height: 88px; }
+.cl-facility-icon { width: 46px; height: 46px; }
+
+/* Icon bobs gently on hover */
+.cl-facility:hover .cl-facility-icon { animation: cl-bob .9s ease-in-out infinite alternate; }
+@keyframes cl-bob { to { transform: translateY(-4px); } }
+
+/* Parallax hero: the photo is taller than the hero so it can slide without a gap */
+.cl-exp-hero { overflow: hidden; }
+
+/* Hover zoom on experience photos */
+.cl-exp-card-media { overflow: hidden; }
+.cl-exp-card-media img { transition: transform 1.2s var(--ease); }
+.cl-exp-card:hover .cl-exp-card-media img { transform: scale(1.07); }
+
+/* Floating "Book with us" button */
+.cl-float-book {
+    position: fixed; right: 24px; bottom: 24px; z-index: 40;
+    box-shadow: 0 14px 30px -12px rgba(27, 25, 23, 0.5);
+    opacity: 0; transform: translateY(16px); pointer-events: none;
+    transition: opacity .35s var(--ease), transform .35s var(--ease), background-color .25s var(--ease), border-color .25s var(--ease);
+}
+.cl-float-book.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Mobile: swipeable experience cards */
+@media (max-width: 600px) {
+    .cl-exp-grid {
+        display: flex; overflow-x: auto; gap: 16px;
+        scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+        padding-bottom: 12px;
+    }
+    .cl-exp-card { flex: 0 0 85%; scroll-snap-align: start; }
+    .cl-float-book { right: 16px; bottom: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cl-exp-hero .cl-hero-media { transform: none !important; }
+    .cl-facility:hover .cl-facility-icon { animation: none; }
+}
+
+.cl-account-avatar.is-current { background: rgba(193, 173, 142, 0.22); border-color: var(--sand); }
