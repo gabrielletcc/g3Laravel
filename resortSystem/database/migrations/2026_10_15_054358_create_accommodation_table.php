@@ -12,7 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('accommodation', function (Blueprint $table) {
-            $table->id();
+            $table->id('accommodation_id')->primary();
+            $table->string('accommodation_name')->unique();
+            $table->text('description')->nullable();
+            $table->smallInteger('capacity')->unsigned();
+            $table->decimal('price_per_night');
+            $table->enum('availability_status',['available', 'unavailable', 'maintenance'])->default('Available');
             $table->timestamps();
         });
     }
