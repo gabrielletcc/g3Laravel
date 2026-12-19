@@ -20,6 +20,12 @@ use App\Http\Controllers\Customer\ReservationController as CustomerReservationCo
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\PaymentController;
+
+
+//Payment routes
+Route::get('/payment/start/{id}', [PaymentController::class, 'start'])->name('payment.start');
+Route::post('/webhooks/xendit', [PaymentController::class, 'webhook'])->name('webhooks.xendit');
 
 //Google OAuth routes
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('google.redirect');

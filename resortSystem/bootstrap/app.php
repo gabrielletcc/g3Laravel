@@ -22,6 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'password.changed' => EnsurePasswordIsChanged::class,
         ]);
 
+        // Xendit's webhook can't send a CSRF token; it's verified by x-callback-token instead.
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/xendit',
+        ]);
+
         // Signed-out visitors go to the staff login for admin pages, the guest sign-in otherwise.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin', 'admin/*')
             ? route('admin.login')

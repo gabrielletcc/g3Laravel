@@ -269,6 +269,11 @@ class BookingController extends Controller
         session()->forget('booking');
         session(['last_reservation_id' => $reservation->reservation_id]);
 
+        // Bank transfer ay manual na ve-verify; ang iba ay dadaan sa Xendit.
+        if ($reservation->payment_method !== 'bank_transfer') {
+            return redirect()->route('payment.start', $reservation->reservation_id);
+        }
+
         return redirect()->route('booking.confirmation', $reservation->reservation_id);
     }
 

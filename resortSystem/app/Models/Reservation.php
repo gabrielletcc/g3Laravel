@@ -108,6 +108,11 @@ class Reservation extends Model
         return $this->hasMany(ReservationExperience::class, 'reservation_id', 'reservation_id');
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class, 'reservation_id', 'reservation_id');
+    }
+
     /* ---------- Scopes ---------- */
 
     public function scopeStatus(Builder $query, string ...$statuses): void
@@ -155,6 +160,12 @@ class Reservation extends Model
     {
         return in_array($this->status, self::ACTIVE_STATUSES, true)
             && $this->check_out_date->isAfter(today());
+    }
+
+    /** True kapag may Payment na may status na "paid". */
+    public function isPaid(): bool
+    {
+        return $this->payments()->where('status', 'paid')->exists();
     }
 
     /* ---------- Display helpers ---------- */
