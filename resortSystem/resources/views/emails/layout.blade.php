@@ -1,7 +1,8 @@
 {{--
     Casa de Luna email shell. Email programs ignore stylesheets, so every
     style is inline and the layout is built from tables.
-    Sections: preheader (inbox preview line), eyebrow, title, content.
+    Sections: preheader (inbox preview line), eyebrow, title, content,
+    footnote (the small line under the card; has a default).
 --}}
 @php
     $serif = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";
@@ -55,7 +56,7 @@
                         </td>
                     </tr>
                 </table>
-                <p style="margin:18px 0 0; font-size:11px; color:#9C826A;">You're receiving this because a reservation was made with this email address.</p>
+                <p style="margin:18px 0 0; font-size:11px; color:#9C826A;">@yield('footnote', 'You’re receiving this because a reservation was made with this email address.')</p>
             </td>
         </tr>
     </table>

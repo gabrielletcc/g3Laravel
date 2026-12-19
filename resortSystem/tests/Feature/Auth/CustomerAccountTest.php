@@ -123,4 +123,24 @@ class CustomerAccountTest extends TestCase
 
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('newpass123', $guest->fresh()->password));
     }
+
+    public function test_reset_email_uses_the_casa_de_luna_layout(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $user = User::factory()->create(['name' => 'Tom Blyth', 'email' => 'tom@email.com']);
+
+        $this->post(route('password.email'), ['identity' => 'tom@email.com']);
+
+        \Illuminate\Support\Facades\Notification::assertSentTo($user, \Illuminate\Auth\Notifications\ResetPassword::class,
+            function ($notification) use ($user) {
+                $mail = $notification->toMail($user);
+                $html = (string) $mail->render();
+
+                return $mail->subject === 'Reset your Casa de Luna password'
+                    && $mail->from[1] === 'Casa de Luna'
+                    && str_contains($html, 'Dear Tom,')
+                    && str_contains($html, 'Casa de Luna')
+                    && str_contains($html, e(route('password.reset', ['token' => $notification->token, 'email' => 'tom@email.com'])));
+            });
+    }
 }
