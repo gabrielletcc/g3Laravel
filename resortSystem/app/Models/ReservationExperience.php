@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ReservationExperience extends Model
 {
@@ -21,4 +22,9 @@ class ReservationExperience extends Model
         'unit_price' => 'decimal:2',
         'subtotal' => 'decimal:2',
     ];
+
+    public function amenity(): BelongsTo
+    {
+        return $this->belongsTo(Amenity::class, 'amenity_id', 'amenity_id');
+    }
 }

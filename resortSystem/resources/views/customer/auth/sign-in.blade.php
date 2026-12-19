@@ -14,6 +14,9 @@
     <div class="cl-container cl-auth-wrap">
         <form class="cl-auth-card" action="{{ route('login.attempt') }}" method="POST">
             @csrf
+            @if (session('status'))
+                <p class="cl-notice" role="status">{{ session('status') }}</p>
+            @endif
             @include('customer.partials.booking-errors')
 
             <div class="cl-field">
@@ -40,7 +43,7 @@
                     <input type="checkbox" name="remember" value="1" {{ old('remember') ? 'checked' : '' }}>
                     <span>Keep me signed in</span>
                 </label>
-                <a href="#" class="cl-link">Forgot password?</a>
+                <a href="{{ route('password.request') }}" class="cl-link">Forgot password?</a>
             </div>
 
             <button type="submit" class="cl-btn cl-btn--ink cl-btn--block">Sign in</button>

@@ -79,6 +79,9 @@
 
         <div class="cl-receipt-actions">
             <a href="{{ route('home') }}" class="cl-btn cl-btn--outline">Back to home</a>
+            @if (auth()->check() && (int) $reservation->user_id === (int) auth()->id())
+                <a href="{{ route('account.reservations.index') }}" class="cl-btn cl-btn--outline">My reservations</a>
+            @endif
             <a href="{{ route('experiences.index') }}" class="cl-btn cl-btn--ink">Explore experiences</a>
         </div>
     </div>

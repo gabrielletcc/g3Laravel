@@ -60,6 +60,7 @@ class Reservation extends Model
         'declined_at',
         'checked_in_at',
         'checked_out_at',
+        'cancelled_at',
         'package_id',
         'rooms',
         'adults',
@@ -82,6 +83,7 @@ class Reservation extends Model
         'declined_at' => 'datetime',
         'checked_in_at' => 'datetime',
         'checked_out_at' => 'datetime',
+        'cancelled_at' => 'datetime',
     ];
 
     /* ---------- Relationships ---------- */
@@ -141,11 +143,31 @@ class Reservation extends Model
             ->first();
     }
 
+    /** Guests may cancel online while the stay is pending or approved and hasn't started. */
+    public function canBeCancelledByGuest(): bool
+    {
+        return in_array($this->status, [self::STATUS_PENDING, self::STATUS_APPROVED], true)
+            && $this->check_in_date->isAfter(today());
+    }
+
+    /** Still ahead of the guest: active and not yet checked out. */
+    public function isUpcoming(): bool
+    {
+        return in_array($this->status, self::ACTIVE_STATUSES, true)
+            && $this->check_out_date->isAfter(today());
+    }
+
     /* ---------- Display helpers ---------- */
 
     public function getCodeAttribute(): string
     {
         return 'RES-'.str_pad((string) $this->getKey(), 4, '0', STR_PAD_LEFT);
+    }
+
+    /** The guest-facing number shown on the customer site and in emails: "CDL-000001". */
+    public function getReferenceAttribute(): string
+    {
+        return 'CDL-'.str_pad((string) $this->getKey(), 6, '0', STR_PAD_LEFT);
     }
 
     public function getGuestNameAttribute(): string
@@ -200,6 +222,9 @@ class Reservation extends Model
         }
         if ($this->checked_in_at) {
             $events[] = ['text' => 'Guest checked in', 'at' => $this->checked_in_at];
+        }
+        if ($this->cancelled_at) {
+            $events[] = ['text' => 'Cancelled by guest', 'at' => $this->cancelled_at];
         }
         if ($this->checked_out_at) {
             $events[] = ['text' => 'Guest checked out', 'at' => $this->checked_out_at];

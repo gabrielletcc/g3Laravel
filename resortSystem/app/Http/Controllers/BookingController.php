@@ -8,8 +8,10 @@ use App\Models\Package;
 use App\Models\Reservation;
 use App\Models\ReservationExperience;
 use App\Models\User;
+use App\Services\GuestMailer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -155,6 +157,18 @@ class BookingController extends Controller
         return redirect()->route('booking.guest-details');
     }
 
+    /**
+     * "Sign in to fill in your details": send the guest to the sign-in page
+     * and bring them back to this booking afterwards. The booking itself
+     * lives in the session, which survives signing in.
+     */
+    public function signIn()
+    {
+        return Auth::check()
+            ? redirect()->route('booking.guest-details')
+            : redirect()->guest(route('login'));
+    }
+
     public function guestDetails()
     {
         $booking = session('booking');
@@ -164,11 +178,24 @@ class BookingController extends Controller
 
         $summary = $this->buildSummary($booking);
         $paymentMethods = self::PAYMENT_METHODS;
+        $guest = $this->signedInGuest();
 
-        return view('customer.booking.guest-details', compact('booking', 'summary', 'paymentMethods'));
+        // Pre-fill from the account, and the phone number from their last booking.
+        $prefill = [];
+        if ($guest) {
+            [$first, $last] = array_pad(explode(' ', trim($guest->name), 2), 2, '');
+            $prefill = [
+                'first_name' => $first,
+                'last_name' => $last,
+                'email' => $guest->email,
+                'mobile_number' => $guest->reservations()->whereNotNull('mobile_number')->latest()->value('mobile_number'),
+            ];
+        }
+
+        return view('customer.booking.guest-details', compact('booking', 'summary', 'paymentMethods', 'guest', 'prefill'));
     }
 
-    public function confirm(Request $request)
+    public function confirm(Request $request, GuestMailer $mailer)
     {
         $booking = session('booking');
         if (! $booking || empty($booking['accommodation_id'])) {
@@ -188,9 +215,11 @@ class BookingController extends Controller
 
         $summary = $this->buildSummary($booking);
 
-        $reservation = DB::transaction(function () use ($validated, $booking, $summary) {
-            $userId = null;
-            if (! empty($validated['create_account'])) {
+        $guest = $this->signedInGuest();
+
+        $reservation = DB::transaction(function () use ($validated, $booking, $summary, $guest) {
+            $userId = $guest?->getKey();
+            if (! $guest && ! empty($validated['create_account'])) {
                 $user = User::firstOrCreate(
                     ['email' => $validated['email']],
                     [
@@ -235,6 +264,8 @@ class BookingController extends Controller
             return $reservation;
         });
 
+        $mailer->received($reservation);
+
         session()->forget('booking');
         session(['last_reservation_id' => $reservation->reservation_id]);
 
@@ -270,6 +301,14 @@ class BookingController extends Controller
         $paymentMethods = self::PAYMENT_METHODS;
 
         return view('customer.booking.confirmation', compact('reservation', 'experiences', 'nights', 'paymentMethods'));
+    }
+
+    /** The signed-in customer, if any. Staff browsing the site book as guests. */
+    private function signedInGuest(): ?User
+    {
+        $user = Auth::user();
+
+        return $user && $user->hasRole(User::ROLE_CUSTOMER) ? $user : null;
     }
 
     private function nights(array $booking): int

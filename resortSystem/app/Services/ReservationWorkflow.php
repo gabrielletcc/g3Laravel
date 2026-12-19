@@ -17,8 +17,10 @@ use Illuminate\Validation\ValidationException;
  */
 class ReservationWorkflow
 {
-    public function __construct(private ActivityLogger $logger)
-    {
+    public function __construct(
+        private ActivityLogger $logger,
+        private GuestMailer $mailer,
+    ) {
     }
 
     /**
@@ -28,7 +30,7 @@ class ReservationWorkflow
     {
         $this->ensureStatus($reservation, Reservation::STATUS_PENDING, 'approved');
 
-        return DB::transaction(function () use ($reservation, $note) {
+        $reservation = DB::transaction(function () use ($reservation, $note) {
             // Lock the accommodation row so two staff can't approve overlapping stays at once.
             Accommodation::whereKey($reservation->accommodation_id)->lockForUpdate()->first();
 
@@ -46,6 +48,11 @@ class ReservationWorkflow
 
             return $reservation;
         });
+
+        // Sent once the approval is saved, so a rolled-back approval never emails anyone.
+        $this->mailer->approved($reservation);
+
+        return $reservation;
     }
 
     /** Undo for the toast right after approving: back to Pending. */
@@ -71,6 +78,7 @@ class ReservationWorkflow
         ]);
 
         $this->logger->record("Declined reservation {$reservation->code} ({$reason})");
+        $this->mailer->declined($reservation);
 
         return $reservation;
     }
@@ -151,6 +159,33 @@ class ReservationWorkflow
             ]);
 
             $this->logger->record("Added walk-in reservation {$reservation->code} for {$name} ({$accommodation->accommodation_name})");
+
+            return $reservation;
+        });
+    }
+
+    /**
+     * The guest cancels their own stay from "My reservations". The policy has
+     * already checked ownership; the status is re-checked under a row lock so
+     * a staff check-in at the same moment can't be overridden.
+     */
+    public function cancelByGuest(Reservation $reservation): Reservation
+    {
+        return DB::transaction(function () use ($reservation) {
+            $reservation = Reservation::query()->lockForUpdate()->findOrFail($reservation->getKey());
+
+            if (! $reservation->canBeCancelledByGuest()) {
+                throw ValidationException::withMessages([
+                    'status' => "{$reservation->code} is {$reservation->status_label}, so it can’t be cancelled online.",
+                ]);
+            }
+
+            $reservation->update([
+                'status' => Reservation::STATUS_CANCELLED,
+                'cancelled_at' => now(),
+            ]);
+
+            $this->logger->record("Guest cancelled reservation {$reservation->code}");
 
             return $reservation;
         });

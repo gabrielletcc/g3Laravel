@@ -15,7 +15,8 @@ use Illuminate\View\View;
 
 /**
  * The page a reset link opens (route name "password.reset" is what
- * Laravel's reset email links to).
+ * Laravel's reset email links to). Staff get the admin-styled page,
+ * guests the customer-styled one, decided by the email in the link.
  */
 class ResetPasswordController extends Controller
 {
@@ -25,9 +26,12 @@ class ResetPasswordController extends Controller
 
     public function create(Request $request, string $token): View
     {
-        return view('auth.reset-password', [
+        $email = (string) $request->string('email');
+        $isStaff = $email !== '' && (bool) User::where('email', $email)->first()?->isStaff();
+
+        return view($isStaff ? 'auth.reset-password' : 'customer.auth.reset-password', [
             'token' => $token,
-            'email' => $request->string('email'),
+            'email' => $email,
         ]);
     }
 

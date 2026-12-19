@@ -21,29 +21,36 @@
 
                 @include('customer.partials.booking-errors')
 
-                <div class="cl-signin-strip">
-                    <span>Already have an account? Sign in to fill in your details.</span>
-                    <a href="{{ route('login') }}" class="cl-btn cl-btn--outline cl-btn--sm">Sign in</a>
-                </div>
+                @if ($guest)
+                    <div class="cl-signin-strip">
+                        <span>Booking as <strong>{{ $guest->name }}</strong>. This stay will appear in My reservations.</span>
+                        <a href="{{ route('account.reservations.index') }}" class="cl-link">My reservations</a>
+                    </div>
+                @else
+                    <div class="cl-signin-strip">
+                        <span>Already have an account? Sign in to fill in your details.</span>
+                        <a href="{{ route('booking.sign-in') }}" class="cl-btn cl-btn--outline cl-btn--sm">Sign in</a>
+                    </div>
+                @endif
 
                 <section class="cl-panel">
                     <h2 class="cl-subhead-title">Guest details</h2>
                     <div class="cl-form-grid">
                         <div class="cl-field">
                             <label for="first_name" class="cl-label">First name</label>
-                            <input class="cl-input" type="text" id="first_name" name="first_name" value="{{ old('first_name') }}" maxlength="50" autocomplete="given-name" required>
+                            <input class="cl-input" type="text" id="first_name" name="first_name" value="{{ old('first_name', $prefill['first_name'] ?? '') }}" maxlength="50" autocomplete="given-name" required>
                         </div>
                         <div class="cl-field">
                             <label for="last_name" class="cl-label">Last name</label>
-                            <input class="cl-input" type="text" id="last_name" name="last_name" value="{{ old('last_name') }}" maxlength="50" autocomplete="family-name" required>
+                            <input class="cl-input" type="text" id="last_name" name="last_name" value="{{ old('last_name', $prefill['last_name'] ?? '') }}" maxlength="50" autocomplete="family-name" required>
                         </div>
                         <div class="cl-field">
                             <label for="email" class="cl-label">Email address</label>
-                            <input class="cl-input" type="email" id="email" name="email" value="{{ old('email') }}" maxlength="100" autocomplete="email" required>
+                            <input class="cl-input" type="email" id="email" name="email" value="{{ old('email', $prefill['email'] ?? '') }}" maxlength="100" autocomplete="email" required>
                         </div>
                         <div class="cl-field">
                             <label for="mobile_number" class="cl-label">Mobile number</label>
-                            <input class="cl-input" type="tel" id="mobile_number" name="mobile_number" value="{{ old('mobile_number', '+63') }}" maxlength="20" autocomplete="tel" required>
+                            <input class="cl-input" type="tel" id="mobile_number" name="mobile_number" value="{{ old('mobile_number', $prefill['mobile_number'] ?? '+63') }}" maxlength="20" autocomplete="tel" required>
                         </div>
                         <div class="cl-field cl-field--wide">
                             <label for="special_requests" class="cl-label">Special requests <span class="cl-optional">(optional)</span></label>
@@ -51,10 +58,12 @@
                                       placeholder="Arrival time, celebrations, dietary needs&hellip;">{{ old('special_requests') }}</textarea>
                         </div>
                     </div>
-                    <label class="cl-check">
-                        <input type="checkbox" name="create_account" value="1" {{ old('create_account') ? 'checked' : '' }}>
-                        <span>Create an account with these details for faster booking next time.</span>
-                    </label>
+                    @unless ($guest)
+                        <label class="cl-check">
+                            <input type="checkbox" name="create_account" value="1" {{ old('create_account') ? 'checked' : '' }}>
+                            <span>Create an account with these details for faster booking next time.</span>
+                        </label>
+                    @endunless
                 </section>
 
                 <section class="cl-panel">
