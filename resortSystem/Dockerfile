@@ -8,7 +8,7 @@ COPY . .
 RUN mkdir -p public/build && npm run build --if-present
 
 # ---------- Stage 2: PHP + Apache ----------
-FROM php:8.3-apache
+FROM php:8.4-apache
 
 # PHP extensions Laravel needs, including PostgreSQL for Supabase
 RUN apt-get update && apt-get install -y --no-install-recommends \
