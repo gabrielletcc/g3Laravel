@@ -8,6 +8,7 @@ use App\Models\Package;
 use App\Models\Reservation;
 use App\Models\ReservationExperience;
 use App\Models\User;
+use App\Services\GuestMailer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -194,7 +195,7 @@ class BookingController extends Controller
         return view('customer.booking.guest-details', compact('booking', 'summary', 'paymentMethods', 'guest', 'prefill'));
     }
 
-    public function confirm(Request $request)
+    public function confirm(Request $request, GuestMailer $mailer)
     {
         $booking = session('booking');
         if (! $booking || empty($booking['accommodation_id'])) {
@@ -262,6 +263,8 @@ class BookingController extends Controller
 
             return $reservation;
         });
+
+        $mailer->received($reservation);
 
         session()->forget('booking');
         session(['last_reservation_id' => $reservation->reservation_id]);

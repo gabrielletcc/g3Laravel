@@ -164,6 +164,12 @@ class Reservation extends Model
         return 'RES-'.str_pad((string) $this->getKey(), 4, '0', STR_PAD_LEFT);
     }
 
+    /** The guest-facing number shown on the customer site and in emails: "CDL-000001". */
+    public function getReferenceAttribute(): string
+    {
+        return 'CDL-'.str_pad((string) $this->getKey(), 6, '0', STR_PAD_LEFT);
+    }
+
     public function getGuestNameAttribute(): string
     {
         $name = trim($this->first_name.' '.$this->last_name);
