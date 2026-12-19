@@ -60,6 +60,7 @@ class Reservation extends Model
         'declined_at',
         'checked_in_at',
         'checked_out_at',
+        'cancelled_at',
         'package_id',
         'rooms',
         'adults',
@@ -82,6 +83,7 @@ class Reservation extends Model
         'declined_at' => 'datetime',
         'checked_in_at' => 'datetime',
         'checked_out_at' => 'datetime',
+        'cancelled_at' => 'datetime',
     ];
 
     /* ---------- Relationships ---------- */
@@ -139,6 +141,20 @@ class Reservation extends Model
             ->overlapping($this->check_in_date, $this->check_out_date)
             ->orderBy('check_in_date')
             ->first();
+    }
+
+    /** Guests may cancel online while the stay is pending or approved and hasn't started. */
+    public function canBeCancelledByGuest(): bool
+    {
+        return in_array($this->status, [self::STATUS_PENDING, self::STATUS_APPROVED], true)
+            && $this->check_in_date->isAfter(today());
+    }
+
+    /** Still ahead of the guest: active and not yet checked out. */
+    public function isUpcoming(): bool
+    {
+        return in_array($this->status, self::ACTIVE_STATUSES, true)
+            && $this->check_out_date->isAfter(today());
     }
 
     /* ---------- Display helpers ---------- */
@@ -200,6 +216,9 @@ class Reservation extends Model
         }
         if ($this->checked_in_at) {
             $events[] = ['text' => 'Guest checked in', 'at' => $this->checked_in_at];
+        }
+        if ($this->cancelled_at) {
+            $events[] = ['text' => 'Cancelled by guest', 'at' => $this->cancelled_at];
         }
         if ($this->checked_out_at) {
             $events[] = ['text' => 'Guest checked out', 'at' => $this->checked_out_at];

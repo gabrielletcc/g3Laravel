@@ -16,6 +16,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\StaffLoginController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\Customer\ReservationController as CustomerReservationController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,7 @@ Route::get('/book-with-us/villas', [BookingController::class, 'villas'])->name('
 Route::post('/book-with-us/villas', [BookingController::class, 'selectVilla'])->name('booking.select-villa');
 Route::get('/book-with-us/experiences', [BookingController::class, 'experiences'])->name('booking.experiences');
 Route::post('/book-with-us/experiences', [BookingController::class, 'saveExperiences'])->name('booking.save-experiences');
+Route::get('/book-with-us/sign-in', [BookingController::class, 'signIn'])->name('booking.sign-in');
 Route::get('/book-with-us/guest-details', [BookingController::class, 'guestDetails'])->name('booking.guest-details');
 Route::post('/book-with-us/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
 Route::get('/book-with-us/confirmation/{id}', [BookingController::class, 'confirmation'])->name('booking.confirmation');
@@ -57,6 +59,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/account/password', [ChangePasswordController::class, 'edit'])->name('password.change');
     Route::put('/account/password', [ChangePasswordController::class, 'update'])->name('password.change.update');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Customer account: a guest's own reservations
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:customer', 'password.changed'])
+    ->prefix('my-reservations')
+    ->name('account.reservations.')
+    ->controller(CustomerReservationController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{reservation}', 'show')->name('show');
+        Route::patch('/{reservation}/cancel', 'cancel')->name('cancel');
+    });
 
 /*
 |--------------------------------------------------------------------------

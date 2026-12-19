@@ -156,6 +156,33 @@ class ReservationWorkflow
         });
     }
 
+    /**
+     * The guest cancels their own stay from "My reservations". The policy has
+     * already checked ownership; the status is re-checked under a row lock so
+     * a staff check-in at the same moment can't be overridden.
+     */
+    public function cancelByGuest(Reservation $reservation): Reservation
+    {
+        return DB::transaction(function () use ($reservation) {
+            $reservation = Reservation::query()->lockForUpdate()->findOrFail($reservation->getKey());
+
+            if (! $reservation->canBeCancelledByGuest()) {
+                throw ValidationException::withMessages([
+                    'status' => "{$reservation->code} is {$reservation->status_label}, so it can’t be cancelled online.",
+                ]);
+            }
+
+            $reservation->update([
+                'status' => Reservation::STATUS_CANCELLED,
+                'cancelled_at' => now(),
+            ]);
+
+            $this->logger->record("Guest cancelled reservation {$reservation->code}");
+
+            return $reservation;
+        });
+    }
+
     private function ensureStatus(Reservation $reservation, string $expected, string $verb): void
     {
         if ($reservation->status !== $expected) {
