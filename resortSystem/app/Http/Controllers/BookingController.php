@@ -33,7 +33,7 @@ class BookingController extends Controller
 
         $booking = session('booking', []);
 
-        return view('BookWithUs', compact('booking'));
+        return view('customer.booking.search', compact('booking'));
     }
 
     public function villas(Request $request)
@@ -72,10 +72,10 @@ class BookingController extends Controller
         $nights = $this->nights($booking);
         $sort = $request->input('sort', 'recommended');
 
-        $totalVillas = Accommodation::where('availability_status', 'available')->count();
+        $totalVillas = Accommodation::bookable()->count();
 
         $villas = Accommodation::query()
-            ->where('availability_status', 'available')
+            ->bookable()
             ->where('capacity', '>=', $guests)
             ->when($sort === 'price', function ($query) {
                 $query->orderBy('price_per_night');
@@ -88,7 +88,7 @@ class BookingController extends Controller
 
         $selected = $villas->firstWhere('accommodation_id', $booking['accommodation_id'] ?? null);
 
-        return view('ChooseVilla', compact('booking', 'villas', 'totalVillas', 'guests', 'nights', 'sort', 'selected'));
+        return view('customer.booking.choose-villa', compact('booking', 'villas', 'totalVillas', 'guests', 'nights', 'sort', 'selected'));
     }
 
     public function selectVilla(Request $request)
@@ -124,7 +124,7 @@ class BookingController extends Controller
         $packages = Package::orderBy('package_id')->get();
         $experiences = Amenity::orderBy('amenity_id')->get();
 
-        return view('PackagesExperiences', compact('booking', 'summary', 'packages', 'experiences'));
+        return view('customer.booking.packages-experiences', compact('booking', 'summary', 'packages', 'experiences'));
     }
 
     public function saveExperiences(Request $request)
@@ -165,7 +165,7 @@ class BookingController extends Controller
         $summary = $this->buildSummary($booking);
         $paymentMethods = self::PAYMENT_METHODS;
 
-        return view('GuestDetails', compact('booking', 'summary', 'paymentMethods'));
+        return view('customer.booking.guest-details', compact('booking', 'summary', 'paymentMethods'));
     }
 
     public function confirm(Request $request)
@@ -198,7 +198,7 @@ class BookingController extends Controller
                         'password' => Str::random(32),
                     ]
                 );
-                $userId = $user->id;
+                $userId = $user->getKey();
             }
 
             $reservation = Reservation::create([
@@ -269,7 +269,7 @@ class BookingController extends Controller
         $nights = (int) $reservation->check_in_date->diffInDays($reservation->check_out_date);
         $paymentMethods = self::PAYMENT_METHODS;
 
-        return view('BookingConfirmation', compact('reservation', 'experiences', 'nights', 'paymentMethods'));
+        return view('customer.booking.confirmation', compact('reservation', 'experiences', 'nights', 'paymentMethods'));
     }
 
     private function nights(array $booking): int

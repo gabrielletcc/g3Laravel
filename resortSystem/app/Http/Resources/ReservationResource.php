@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Exceptions\ReservationConflictException;
+use App\Models\Reservation;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * What the admin pages know about one reservation: printed into each row as
+ * data-res, and returned after every status change so admin.js can update
+ * the row, the dialogs and the drawer in place.
+ *
+ * @mixin Reservation
+ */
+class ReservationResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        $accommodation = $this->accommodation;
+        $conflict = $this->status === Reservation::STATUS_PENDING ? $this->conflictingReservation() : null;
+
+        return [
+            'id' => $this->getKey(),
+            'code' => $this->code,
+            'guest' => $this->guest_name,
+            'email' => $this->guest_email ?? '—',
+            'accommodation' => $accommodation?->accommodation_name ?? 'Deleted accommodation',
+            'capacity' => $accommodation?->capacity,
+            'price_per_night' => (float) ($accommodation?->price_per_night ?? 0),
+            'check_in' => $this->check_in_date->toDateString(),
+            'check_out' => $this->check_out_date->toDateString(),
+            'nights' => $this->nights,
+            'total' => (float) $this->total_price,
+            'status' => $this->status,
+            'status_label' => $this->status_label,
+            'conflict' => $conflict ? ReservationConflictException::describe($this->resource, $conflict) : null,
+            'history' => $this->history(),
+            'urls' => [
+                'approve' => route('admin.reservations.approve', $this->resource),
+                'undo' => route('admin.reservations.undo-approval', $this->resource),
+                'decline' => route('admin.reservations.decline', $this->resource),
+                'checkin' => route('admin.reservations.check-in', $this->resource),
+                'checkout' => route('admin.reservations.check-out', $this->resource),
+            ],
+        ];
+    }
+}

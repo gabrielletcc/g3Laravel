@@ -10,26 +10,26 @@ class PageController extends Controller
     public function home()
     {
         $booking = session('booking', []);
-        $villas = Accommodation::where('availability_status', 'available')
+        $villas = Accommodation::bookable()
             ->orderBy('accommodation_id')
             ->get();
 
-        return view('Home', compact('booking', 'villas'));
+        return view('customer.home', compact('booking', 'villas'));
     }
 
     public function villas()
     {
-        $villas = Accommodation::where('availability_status', 'available')
+        $villas = Accommodation::bookable()
             ->orderBy('accommodation_id')
             ->get();
 
-        return view('Villas', compact('villas'));
+        return view('customer.villas', compact('villas'));
     }
 
     public function experiences()
     {
         $experiences = Amenity::orderBy('amenity_id')->get();
 
-        return view('Experiences', compact('experiences'));
+        return view('customer.experiences', compact('experiences'));
     }
 }

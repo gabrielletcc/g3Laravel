@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('accommodation', function (Blueprint $table) {
-            $table->id('accommodation_id')->primary();
+            $table->id('accommodation_id'); // id() is already the primary key
             $table->string('accommodation_name')->unique();
             $table->text('description')->nullable();
             $table->smallInteger('capacity')->unsigned();
