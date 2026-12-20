@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\PaymentReceived;
 use App\Models\Payment;
 use App\Models\Reservation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class PaymentController extends Controller
 {
@@ -19,7 +21,9 @@ class PaymentController extends Controller
         $isOwner = Auth::check() && (int) $reservation->user_id === (int) Auth::id();
         abort_unless($isJustBooked || $isOwner, 404);
 
-        abort_if($reservation->isPaid(), 400, 'Already paid');
+        if ($reservation->isPaid()) {
+            return redirect()->route('payment.complete', $reservation->reservation_id);
+        }
 
         $reference = 'reservation-' . $reservation->reservation_id . '-' . time();
 
@@ -44,7 +48,7 @@ class PaymentController extends Controller
                 'currency'           => 'PHP',
                 'country'            => 'PH',
                 'customer'           => $customer,
-                'success_return_url' => route('booking.confirmation', $reservation->reservation_id),
+                'success_return_url' => route('payment.complete', $reservation->reservation_id),
                 'cancel_return_url'  => route('booking.confirmation', $reservation->reservation_id),
             ]);
 
@@ -69,6 +73,20 @@ class PaymentController extends Controller
         return redirect()->away($response->json('payment_link_url'));
     }
 
+    public function complete($id)
+    {
+        $reservation = Reservation::with('accommodation')->findOrFail($id);
+
+        $isJustBooked = (int) session('last_reservation_id') === (int) $reservation->reservation_id;
+        $isOwner = Auth::check() && (int) $reservation->user_id === (int) Auth::id();
+        abort_unless($isJustBooked || $isOwner, 404);
+
+        return view('customer.booking.payment-complete', [
+            'reservation' => $reservation,
+            'isPaid'      => $reservation->isPaid(),
+        ]);
+    }
+
     public function webhook(Request $request)
     {
         // Verify the request really came from Xendit
@@ -90,6 +108,16 @@ class PaymentController extends Controller
         if ($payment && in_array($status, ['COMPLETED', 'PAID', 'SUCCEEDED'])) {
             if ($payment->status !== 'paid') {
                 $payment->update(['status' => 'paid', 'paid_at' => now()]);
+
+                // Send the receipt once. A mail failure must never fail the webhook.
+                try {
+                    $reservation = Reservation::find($payment->reservation_id);
+                    if ($reservation && $reservation->guest_email) {
+                        Mail::to($reservation->guest_email)->send(new PaymentReceived($reservation, $payment));
+                    }
+                } catch (\Throwable $e) {
+                    Log::error('Payment receipt email failed', ['error' => $e->getMessage()]);
+                }
             }
         } elseif ($payment && in_array($status, ['FAILED', 'EXPIRED', 'CANCELED', 'CANCELLED'])) {
             if ($payment->status === 'unpaid') {

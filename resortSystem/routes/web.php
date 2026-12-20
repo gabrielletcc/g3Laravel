@@ -26,6 +26,7 @@ use App\Http\Controllers\PaymentController;
 //Payment routes
 Route::get('/payment/start/{id}', [PaymentController::class, 'start'])->name('payment.start');
 Route::post('/webhooks/xendit', [PaymentController::class, 'webhook'])->name('webhooks.xendit');
+Route::get('/payment/complete/{id}', [PaymentController::class, 'complete'])->name('payment.complete');
 
 //Google OAuth routes
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
