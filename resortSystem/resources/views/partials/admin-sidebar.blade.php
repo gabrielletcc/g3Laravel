@@ -1,10 +1,7 @@
 <aside class="ad-sidebar">
     <a href="{{ route('admin.dashboard') }}" class="ad-brand">
-        <img src="{{ asset('images/logo-icon.png') }}" alt="" class="ad-brand-mark">
-        <span>
-            <span class="ad-brand-name">Casa de Luna</span><br>
-            <span class="ad-brand-role">{{ auth()->user()->isAdmin() ? 'Admin' : 'Staff' }}</span>
-        </span>
+        <img src="{{ asset('images/logo-full.png') }}" alt="Casa de Luna" class="ad-brand-logo">
+        <span class="ad-brand-role">{{ auth()->user()->isAdmin() ? 'Admin' : 'Staff' }}</span>
     </a>
     <nav class="ad-nav" aria-label="Admin">
         <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}">Dashboard</a>

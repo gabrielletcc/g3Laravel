@@ -21,7 +21,6 @@
         <section class="ad-login-panel">
             <a href="{{ route('home') }}" class="ad-login-back">&lsaquo;&nbsp; Back to Casa de Luna</a>
             <div class="ad-login-box">
-                <div class="ad-login-badge"><img src="{{ asset('images/logo-icon.png') }}" alt=""></div>
                 <div>
                     <h1>Welcome Back</h1>
                     <p>Staff and admin sign in. Guests book from the main site.</p>

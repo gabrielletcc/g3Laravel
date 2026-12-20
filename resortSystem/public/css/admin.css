@@ -42,24 +42,19 @@ a:hover {
 
 .ad-brand {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     padding: 0 8px;
     text-decoration: none;
 }
 
-.ad-brand-mark {
+.ad-brand-logo {
     display: block;
-    width: 46px;
-    height: 46px;
-}
-
-.ad-brand-name {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 18px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: #f6ead8;
+    width: 210px;
+    max-width: 100%;
+    aspect-ratio: 630 / 330;
+    object-fit: cover;
 }
 
 .ad-brand-role {
@@ -827,20 +822,6 @@ a:hover {
     display: flex;
     flex-direction: column;
     gap: 20px;
-}
-
-.ad-login-badge {
-    width: 75px;
-    height: 75px;
-    background: #1c1a18;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.ad-login-badge img {
-    width: 50px;
-    height: 50px;
 }
 
 .ad-login-box h1 {
