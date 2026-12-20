@@ -11,7 +11,9 @@ return new class extends Migration
     {
         Schema::create('payments', function (Blueprint $table) {
             $table->id('payment_id');
-            $table->integer('reservation_id'); // int4, tulad ng sa reservations
+            // Same type as reservations.reservation_id ($table->id() = unsigned bigint),
+            // otherwise MySQL rejects the foreign key (errno 150).
+            $table->unsignedBigInteger('reservation_id');
             $table->foreign('reservation_id')
                 ->references('reservation_id')->on('reservations')
                 ->cascadeOnDelete();
