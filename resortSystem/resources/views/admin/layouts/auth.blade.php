@@ -13,22 +13,16 @@
 </head>
 <body class="ad-body ad-login-body">
     <div class="ad-login">
-        <section class="ad-login-art" aria-hidden="true">
+        <section class="ad-login-art" aria-label="Casa de Luna">
             <div class="ad-login-logo">
-                <svg viewBox="0 0 40 40"><path d="M26 4a16 16 0 1 0 10 28A13 13 0 0 1 26 4z" fill="currentColor"/></svg>
-                <span>Casa de Luna</span>
+                <span class="ad-logo-full" role="img" aria-label="Casa de Luna"></span>
             </div>
             <div class="ad-login-foot">
                 <p class="ad-login-tagline">Your nights under the moon begin here.</p>
-                <div class="ad-login-pills">
-                    <span>Private villas</span><span>Spa &amp; experiences</span><span>Stay packages</span>
-                </div>
-                <dl class="ad-login-facts">
-                    <div><dt>Check-in</dt><dd>2:00 PM</dd></div>
-                    <div><dt>Check-out</dt><dd>12:00 PM</dd></div>
-                    {{-- TODO: replace with the resort's front desk number --}}
-                    <div><dt>Front desk</dt><dd>+63 000 000 0000</dd></div>
-                </dl>
+                <p class="ad-login-contact">
+                    Front desk
+                    <a href="tel:{{ preg_replace('/[^+\d]/', '', config('resort.phone')) }}">{{ config('resort.phone') }}</a>
+                </p>
             </div>
         </section>
 
@@ -36,9 +30,7 @@
             <a href="{{ route('home') }}" class="ad-back-link">‹ Back to website</a>
 
             <div class="ad-login-form-wrap">
-                <span class="ad-login-mark" aria-hidden="true">
-                    <svg viewBox="0 0 40 40"><path d="M26 4a16 16 0 1 0 10 28A13 13 0 0 1 26 4z" fill="currentColor"/></svg>
-                </span>
+                <span class="ad-login-mark" aria-hidden="true"><span class="ad-logo-mark"></span></span>
 
                 @if (session('status'))
                     <p class="ad-login-status" role="status">{{ session('status') }}</p>

@@ -49,7 +49,7 @@
                     <tr>
                         <td align="center" style="background:#6F482C; padding:26px 24px; font-size:12px; line-height:1.8; color:#f7f4ef;">
                             Questions? Reply to this email or call
-                            <a href="tel:+639175552862" style="color:#f7f4ef;">+63 917 555 2862</a><br>
+                            <a href="tel:{{ preg_replace('/[^+\d]/', '', config('resort.phone')) }}" style="color:#f7f4ef;">{{ config('resort.phone') }}</a><br>
                             <a href="{{ route('home') }}" style="color:#C1AD8E; text-decoration:none; letter-spacing:2px; text-transform:uppercase; font-size:10px;">Visit our website</a>
                         </td>
                     </tr>

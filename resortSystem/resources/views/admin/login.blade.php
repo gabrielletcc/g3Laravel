@@ -5,7 +5,6 @@
 
 @section('content')
     <h1 class="ad-title">Welcome back</h1>
-    <p class="ad-lead">Staff portal for admins and employees. Sign in with the username your admin gave you.</p>
 
     <form class="ad-login-form" method="POST" action="{{ route('admin.login.store') }}" data-login novalidate>
         @csrf
@@ -42,10 +41,6 @@
         </button>
     </form>
 
-    <p class="ad-login-help">
-        Forgot your password? Ask an admin to reset it from the Users page. Guests booking a stay should use the
-        <a href="{{ route('login') }}">guest sign-in</a>.
-    </p>
 @endsection
 
 @section('dialogs')
@@ -67,9 +62,7 @@
                 </div>
             </div>
             <div class="ad-center" data-forgot-step="2" hidden>
-                <span class="ad-login-mark" aria-hidden="true">
-                    <svg viewBox="0 0 40 40"><path d="M26 4a16 16 0 1 0 10 28A13 13 0 0 1 26 4z" fill="currentColor"/></svg>
-                </span>
+                <span class="ad-login-mark" aria-hidden="true"><span class="ad-logo-mark"></span></span>
                 <h2 class="ad-modal-title">Check your email</h2>
                 <p class="ad-muted" data-forgot-message>If an account matches, a link is on its way.</p>
                 <div class="ad-modal-actions ad-center-actions">

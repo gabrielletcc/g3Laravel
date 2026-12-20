@@ -31,7 +31,7 @@ abstract class ReservationMail extends Mailable
     {
         return new Envelope(
             from: new Address(config('mail.from.address'), self::SENDER_NAME),
-            replyTo: [new Address(config('mail.reply_to.address', 'stay@casadelunaresort.ph'), self::SENDER_NAME)],
+            replyTo: [new Address(config('resort.email'), self::SENDER_NAME)],
             subject: $this->subjectLine(),
         );
     }
