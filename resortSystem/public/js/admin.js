@@ -381,6 +381,10 @@
         declined: 'Declined', cancelled: 'Cancelled',
     };
     const chipHtml = (status) => `<span class="ad-chip ad-chip-${status}">${STATUS[status] || esc(status)}</span>`;
+    // same labels as the Paid/Unpaid chip in admin/reservations/_row.blade.php
+    const payChipHtml = (paid) => paid
+        ? ' <span class="ad-chip ad-chip-paid">Paid</span>'
+        : ' <span class="ad-chip ad-chip-unpaid">Unpaid</span>';
     const btn = (action, label, cls = 'ad-btn-sm') => `<button type="button" class="ad-btn ${cls}" data-action="${action}">${label}</button>`;
 
     const RES = new Map();
@@ -458,7 +462,7 @@
         $$(`[data-row="${r.code}"]`).forEach((row) => {
             row.dataset.res = JSON.stringify(r);
             const status = $('.js-status', row);
-            if (status) status.innerHTML = chipHtml(r.status);
+            if (status) status.innerHTML = chipHtml(r.status) + payChipHtml(r.paid);
             $$('.js-actions', row).forEach((cell) => { cell.innerHTML = actionsHtml(r, cell.dataset.mode); });
             if (row.hasAttribute('data-filter')) row.dataset.filter = r.status;
             flash(row);

@@ -9,9 +9,9 @@
     <td class="js-status">
         @include('admin.partials.status-chip', ['status' => $reservation->status])
         @if ($reservation->isPaid())
-            <span class="...">Paid</span>
+            <span class="ad-chip ad-chip-paid">Paid</span>
         @else
-            <span class="...">Unpaid</span>
+            <span class="ad-chip ad-chip-unpaid">Unpaid</span>
         @endif
     </td>
     <td class="ad-actions js-actions" data-mode="full">@include('admin.partials.reservation-actions')</td>

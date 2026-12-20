@@ -91,11 +91,10 @@ class PaymentController extends Controller
 
     public function webhook(Request $request)
     {
-        // check it's really from Xendit
-        if (! hash_equals(
-            (string) config('services.xendit.webhook_token'),
-            (string) $request->header('x-callback-token')
-        )) {
+        // check it's really from Xendit. With no token configured, an empty header
+        // would match the empty setting, so refuse everything until one is set.
+        $token = (string) config('services.xendit.webhook_token');
+        if ($token === '' || ! hash_equals($token, (string) $request->header('x-callback-token'))) {
             return response('Unauthorized', 401);
         }
 

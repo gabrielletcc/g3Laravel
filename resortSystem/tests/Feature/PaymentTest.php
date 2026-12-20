@@ -98,6 +98,18 @@ class PaymentTest extends TestCase
         $this->assertSame('unpaid', $this->payment->fresh()->status);
     }
 
+    public function test_webhook_is_refused_when_no_token_is_configured(): void
+    {
+        config(['services.xendit.webhook_token' => null]);
+        $body = ['data' => ['reference_id' => $this->payment->xendit_reference, 'status' => 'SUCCEEDED']];
+
+        // no header at all used to match the empty setting
+        $this->postJson(route('webhooks.xendit'), $body)->assertUnauthorized();
+        $this->postJson(route('webhooks.xendit'), $body, ['x-callback-token' => ''])->assertUnauthorized();
+
+        $this->assertSame('unpaid', $this->payment->fresh()->status);
+    }
+
     public function test_receipt_email_renders(): void
     {
         $html = (new PaymentReceived($this->reservation, $this->payment))->render();

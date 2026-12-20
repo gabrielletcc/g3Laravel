@@ -162,10 +162,21 @@ class Reservation extends Model
             && $this->check_out_date->isAfter(today());
     }
 
-    /** True kapag may Payment na may status na "paid". */
+    // True when a payment for it has status "paid".
+    // Lists load is_paid up front (withPaidFlag) so this doesn't query once per row.
     public function isPaid(): bool
     {
+        if (array_key_exists('is_paid', $this->attributes)) {
+            return (bool) $this->attributes['is_paid'];
+        }
+
         return $this->payments()->where('status', 'paid')->exists();
+    }
+
+    // Adds is_paid to each row in one query, for isPaid()
+    public function scopeWithPaidFlag(Builder $query): void
+    {
+        $query->withExists(['payments as is_paid' => fn (Builder $payments) => $payments->where('status', 'paid')]);
     }
 
     /* ---------- Display helpers ---------- */

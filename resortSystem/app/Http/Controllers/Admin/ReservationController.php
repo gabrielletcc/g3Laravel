@@ -30,6 +30,7 @@ class ReservationController extends Controller
     public function index(): View
     {
         $reservations = Reservation::with(['accommodation', 'user', 'package', 'experiences.amenity'])
+            ->withPaidFlag()
             // pending, checked in, approved, then the rest
             ->orderByRaw("CASE status WHEN 'pending' THEN 0 WHEN 'checked_in' THEN 1 WHEN 'approved' THEN 2 ELSE 3 END")
             ->orderBy('check_in_date')

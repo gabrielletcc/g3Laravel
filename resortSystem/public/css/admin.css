@@ -447,6 +447,10 @@ a.ad-tonight:hover { border-color: rgba(193, 173, 142, .45); }
 .ad-chip-declined, .ad-chip-cancelled { color: #9B2C2C; background: #F8E1DF; }
 .ad-chip-occupied { color: #8A4B14; background: #FBE6CF; }
 .ad-chip-maintenance { color: var(--ad-brown); background: #EBE2D4; }
+/* payment, shown next to the status chip on Reservations */
+.ad-chip-paid { color: #2E6A3D; background: transparent; box-shadow: inset 0 0 0 1px #A9CFAF; }
+.ad-chip-unpaid { color: #5D554D; background: transparent; box-shadow: inset 0 0 0 1px #D6CFC6; }
+.js-status .ad-chip + .ad-chip { margin-left: 6px; }
 
 .ad-role-admin { color: #fff; background: var(--ad-ink); }
 .ad-role-employee { color: var(--ad-brown); background: #EFE6D8; }

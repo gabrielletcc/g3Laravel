@@ -240,6 +240,14 @@ class BookingController extends Controller
 
         $guest = $this->signedInGuest();
 
+        // Only make a new account here. An email that already has one needs its owner
+        // to sign in, otherwise anyone could add bookings to someone else's account.
+        if (! $guest && ! empty($validated['create_account']) && User::where('email', $validated['email'])->exists()) {
+            return back()->withInput()->withErrors([
+                'email' => 'An account already uses this email. Sign in to book with it, or untick “Create an account”.',
+            ]);
+        }
+
         $reservation = DB::transaction(function () use ($validated, $booking, $summary, $guest) {
             // Lock the villa and check again: it may have been booked since the guest picked it.
             $villa = Accommodation::whereKey($booking['accommodation_id'])->lockForUpdate()->first();
@@ -249,13 +257,11 @@ class BookingController extends Controller
 
             $userId = $guest?->getKey();
             if (! $guest && ! empty($validated['create_account'])) {
-                $user = User::firstOrCreate(
-                    ['email' => $validated['email']],
-                    [
-                        'name' => $validated['first_name'] . ' ' . $validated['last_name'],
-                        'password' => Str::random(32),
-                    ]
-                );
+                $user = User::create([
+                    'email' => $validated['email'],
+                    'name' => $validated['first_name'] . ' ' . $validated['last_name'],
+                    'password' => Str::random(32),
+                ]);
                 $userId = $user->getKey();
             }
 

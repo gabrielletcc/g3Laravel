@@ -4,6 +4,7 @@ namespace Tests\Feature\Customer;
 
 use App\Models\Accommodation;
 use App\Models\Reservation;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -69,9 +70,9 @@ class BookingAvailabilityTest extends TestCase
         ]));
     }
 
-    private function confirm()
+    private function confirm(array $extra = [])
     {
-        return $this->post(route('booking.confirm'), [
+        return $this->post(route('booking.confirm'), $extra + [
             'first_name' => 'Ana',
             'last_name' => 'Reyes',
             'email' => 'ana@email.com',
@@ -150,5 +151,32 @@ class BookingAvailabilityTest extends TestCase
         $this->confirm()->assertRedirect();
 
         $this->assertDatabaseHas('reservations', ['first_name' => 'Ana', 'accommodation_id' => $this->free->getKey(), 'status' => 'pending']);
+    }
+
+    public function test_create_account_makes_a_new_account_for_a_new_email(): void
+    {
+        $this->search(6, 8);
+        $this->post(route('booking.select-villa'), ['accommodation_id' => $this->free->getKey()]);
+
+        $this->confirm(['create_account' => '1'])->assertRedirect();
+
+        $user = User::where('email', 'ana@email.com')->firstOrFail();
+        $this->assertSame(User::ROLE_CUSTOMER, $user->role);
+        $this->assertDatabaseHas('reservations', ['first_name' => 'Ana', 'user_id' => $user->getKey()]);
+    }
+
+    public function test_create_account_does_not_attach_the_booking_to_someone_elses_account(): void
+    {
+        $owner = User::factory()->create(['email' => 'ana@email.com']);
+
+        $this->search(6, 8);
+        $this->post(route('booking.select-villa'), ['accommodation_id' => $this->free->getKey()]);
+
+        $this->confirm(['create_account' => '1'])->assertSessionHasErrors('email');
+
+        $this->assertDatabaseMissing('reservations', ['first_name' => 'Ana']);
+        $this->assertSame(0, $owner->reservations()->count());
+        // the booking is still in progress, so they can sign in or untick the box
+        $this->assertArrayHasKey('accommodation_id', session('booking'));
     }
 }

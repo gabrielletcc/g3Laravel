@@ -36,6 +36,7 @@ class ReservationResource extends JsonResource
             'check_out' => $this->check_out_date->toDateString(),
             'nights' => $this->nights,
             'total' => (float) $this->total_price,
+            'paid' => $this->isPaid(),
             'amenities' => $this->experiences->map(fn ($experience) => [
                 'name' => $experience->amenity?->amenity_name ?? 'Deleted amenity',
                 'quantity' => $experience->quantity,
