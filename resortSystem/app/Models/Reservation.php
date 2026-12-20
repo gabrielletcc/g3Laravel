@@ -193,6 +193,28 @@ class Reservation extends Model
         return $this->email ?: $this->user?->email;
     }
 
+    // "2 adults, 1 child · 1 room"
+    public function getPartySummaryAttribute(): string
+    {
+        $parts = [trans_choice('{1} :count adult|[2,*] :count adults', (int) $this->adults)];
+        if ((int) $this->children > 0) {
+            $parts[] = trans_choice('{1} :count child|[2,*] :count children', (int) $this->children);
+        }
+
+        return implode(', ', $parts).' · '.trans_choice('{1} :count room|[2,*] :count rooms', (int) ($this->rooms ?: 1));
+    }
+
+    // "GCash", "Cash", or null when none was picked
+    public function getPaymentLabelAttribute(): ?string
+    {
+        if (! $this->payment_method) {
+            return null;
+        }
+
+        return \App\Http\Requests\Admin\WalkInReservationRequest::paymentMethods()[$this->payment_method]
+            ?? ucfirst(str_replace('_', ' ', $this->payment_method));
+    }
+
     public function getNightsAttribute(): int
     {
         return (int) $this->check_in_date->copy()->startOfDay()->diffInDays($this->check_out_date->copy()->startOfDay());

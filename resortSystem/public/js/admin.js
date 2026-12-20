@@ -428,6 +428,11 @@
             code: r.code,
             guest: r.guest,
             email: r.email,
+            contact: [r.email !== '—' ? r.email : '', r.mobile].filter(Boolean).join(' · ') || '—',
+            party: r.party || '—',
+            packageName: r.package || 'None',
+            payment: r.payment || '—',
+            requests: r.requests || 'None',
             accommodation: r.accommodation,
             total: money(r.total),
             datesNights: `${range(r)} · ${plural(r.nights, 'night')}`,
@@ -551,10 +556,14 @@
     onStatusSubmit('checkout', 'checkout', (f) => ({ after: f.after.value }), (body) => toast(body.message));
 
     /* ---------- + Walk-in reservation ---------- */
+    // Same steps as the online booking: stay & group -> villa -> package & amenities -> guest details -> payment.
     const walkin = $('[data-form="walkin"]');
     if (walkin) {
         const select = walkin.accommodation_id;
+        const packageSelect = walkin.package_id || null;
         const today = walkin.dataset.today;
+        const villaHint = $('[data-walkin-villa-hint]', walkin);
+        const villaHintText = villaHint.textContent;
         const addDays = (s, n) => { const d = toDate(s); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
         let free = [];
         let lookup = 0;
@@ -564,31 +573,40 @@
             const co = walkin.check_out_date.value;
             return ci && co && co > ci ? Math.round((toDate(co) - toDate(ci)) / 864e5) : 0;
         };
+        const guests = () => Math.max(1, parseInt(walkin.elements.adults.value, 10) || 0) + Math.max(0, parseInt(walkin.elements.children.value, 10) || 0);
 
         const amenityInputs = $$('[data-walkin-amenity]', walkin);
         const pickedAmenities = () => amenityInputs
             .map((i) => ({ id: i.dataset.id, name: i.dataset.name, qty: Math.max(0, parseInt(i.value, 10) || 0), price: Number(i.dataset.price) }))
             .filter((a) => a.qty > 0);
+        const pickedPackage = () => {
+            const opt = packageSelect?.selectedOptions[0];
+            return opt && opt.value ? { name: opt.textContent.split(' · ')[0], price: Number(opt.dataset.price) } : null;
+        };
 
         const updateTotal = () => {
             const acc = free.find((a) => String(a.id) === select.value);
             const n = nights();
+            const pkg = pickedPackage();
             const picked = pickedAmenities();
             const extras = picked.reduce((sum, a) => sum + a.qty * a.price, 0);
             const parts = [];
             if (acc && n) parts.push(`${plural(n, 'night')} × ${money(acc.price)}`);
+            if (pkg) parts.push(`package ${money(pkg.price)}`);
             if (picked.length) parts.push(`amenities ${money(extras)}`);
             $('[data-walkin-calc]', walkin).textContent = parts.join(' + ') || '—';
-            $('[data-walkin-total]', walkin).textContent = money((acc && n ? acc.price * n : 0) + extras);
+            $('[data-walkin-total]', walkin).textContent = money((acc && n ? acc.price * n : 0) + (pkg ? pkg.price : 0) + extras);
         };
         amenityInputs.forEach((i) => i.addEventListener('input', updateTotal));
+        packageSelect?.addEventListener('change', updateTotal);
 
-        // get free villas for the dates
+        // free villas for the dates that fit the group, best fit first
         const loadAvailability = async () => {
             const ci = walkin.check_in_date.value;
             const co = walkin.check_out_date.value;
             const keep = select.value;
             const ticket = ++lookup;
+            villaHint.textContent = villaHintText;
 
             if (!nights()) {
                 free = [];
@@ -597,15 +615,16 @@
             }
 
             select.innerHTML = '<option value="">Checking availability…</option>';
-            const url = `${walkin.dataset.availabilityUrl}?check_in_date=${ci}&check_out_date=${co}`;
+            const url = `${walkin.dataset.availabilityUrl}?check_in_date=${ci}&check_out_date=${co}&guests=${guests()}`;
             const res = await api(url);
             if (ticket !== lookup) return; // a newer lookup is running
 
             free = res.ok ? res.body.accommodations : [];
             select.innerHTML = free.length
-                ? free.map((a) => `<option value="${a.id}">${esc(a.name)} · ${money(a.price)} / night</option>`).join('')
-                : '<option value="">Nothing is free for these dates</option>';
+                ? free.map((a) => `<option value="${a.id}">${esc(a.name)} · up to ${a.capacity} · ${money(a.price)} / night</option>`).join('')
+                : `<option value="">No villa is free for ${plural(guests(), 'guest')} on these dates</option>`;
             if (free.some((a) => String(a.id) === keep)) select.value = keep;
+            else if (free.length) villaHint.textContent = `Suggested for ${plural(guests(), 'guest')}: ${free[0].name}. Only villas that are free and fit the group are listed.`;
             updateTotal();
         };
 
@@ -617,40 +636,58 @@
             loadAvailability();
         });
         walkin.check_out_date.addEventListener('change', loadAvailability);
+        walkin.elements.adults.addEventListener('change', loadAvailability);
+        walkin.elements.children.addEventListener('change', loadAvailability);
         select.addEventListener('change', updateTotal);
 
-        // link to an existing customer
+        // pick an existing customer: link the booking and fill in their details
         const hint = $('[data-walkin-guest-hint]', walkin);
-        walkin.guest_name.addEventListener('input', () => {
-            const match = $$('#ad-customer-list option').find((o) => o.value.toLowerCase() === walkin.guest_name.value.trim().toLowerCase());
+        walkin.customer_search.addEventListener('input', () => {
+            const match = $$('#ad-customer-list option').find((o) => o.value.toLowerCase() === walkin.customer_search.value.trim().toLowerCase());
             walkin.user_id.value = match ? match.dataset.id : '';
             hint.textContent = match ? `Existing customer · ${match.textContent}` : 'New guests are saved on the reservation only.';
+            if (!match) return;
+            const [first, ...others] = match.value.trim().split(/\s+/);
+            walkin.first_name.value = first || '';
+            walkin.last_name.value = others.join(' ');
+            walkin.email.value = match.dataset.email || '';
+            if (match.dataset.mobile) walkin.mobile_number.value = match.dataset.mobile;
         });
 
         $$('[data-open-walkin]').forEach((b) => b.addEventListener('click', () => {
             walkin.reset();
             clearErrors(walkin);
             walkin.user_id.value = '';
+            hint.textContent = 'New guests are saved on the reservation only.';
             walkin.check_in_date.value = today;
             walkin.check_out_date.value = addDays(today, 1);
+            walkin.check_out_date.min = today;
             loadAvailability();
             openDialog($('#dlg-walkin'));
         }));
 
         walkin.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const guest = walkin.guest_name.value.trim();
+            const guest = `${walkin.first_name.value.trim()} ${walkin.last_name.value.trim()}`.trim();
             const villa = select.selectedOptions[0]?.value ? select.selectedOptions[0].textContent.split(' · ')[0] : '';
             const picked = pickedAmenities();
+            const pkg = pickedPackage();
             const yes = await askConfirm({
                 title: guest ? `Create a walk-in reservation for ${guest}?` : 'Create this walk-in reservation?',
-                text: [villa, walkin.check_in_date.value && walkin.check_out_date.value ? `${range({ check_in: walkin.check_in_date.value, check_out: walkin.check_out_date.value }, true)}` : '', picked.map((a) => `${a.qty}× ${a.name}`).join(', '), `Total ${$('[data-walkin-total]', walkin).textContent}`].filter(Boolean).join(' · '),
+                text: [
+                    villa,
+                    walkin.check_in_date.value && walkin.check_out_date.value ? range({ check_in: walkin.check_in_date.value, check_out: walkin.check_out_date.value }, true) : '',
+                    plural(guests(), 'guest'),
+                    pkg ? pkg.name : '',
+                    picked.map((a) => `${a.qty}× ${a.name}`).join(', '),
+                    `Total ${$('[data-walkin-total]', walkin).textContent} · ${walkin.payment_method.selectedOptions[0]?.textContent || ''}`,
+                ].filter(Boolean).join(' · '),
                 ok: 'Create reservation',
             });
             if (!yes) return;
             busy(walkin, async () => {
                 // Sent as JSON, so the "amenities[3]" inputs are rebuilt as one amenities object.
-                const data = Object.fromEntries(Object.entries(formData(walkin)).filter(([k]) => !k.startsWith('amenities[')));
+                const data = Object.fromEntries(Object.entries(formData(walkin)).filter(([k]) => !k.startsWith('amenities[') && k !== 'customer_search'));
                 data.amenities = Object.fromEntries(pickedAmenities().map((a) => [a.id, a.qty]));
                 const res = await api(walkin.action, { method: 'POST', data });
                 if (!res.ok) return handleFailure(res, walkin);

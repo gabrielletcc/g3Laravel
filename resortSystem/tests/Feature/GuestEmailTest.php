@@ -109,7 +109,13 @@ class GuestEmailTest extends TestCase
         $this->patchJson(route('admin.reservations.decline', $reservation), ['reason' => ''])->assertUnprocessable();
 
         $this->postJson(route('admin.reservations.store'), [
-            'guest_name' => 'Walk In Guest',
+            'first_name' => 'Walk In',
+            'last_name' => 'Guest',
+            'mobile_number' => '09171234567',
+            'rooms' => 1,
+            'adults' => 1,
+            'children' => 0,
+            'payment_method' => 'cash',
             'check_in_date' => today()->toDateString(),
             'check_out_date' => today()->addDay()->toDateString(),
             'accommodation_id' => $this->villa->getKey(),

@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
-// Dates for the walk-in availability check.
+// Dates and group size for the walk-in availability check.
 class AvailabilityRequest extends AdminFormRequest
 {
     /**
@@ -13,6 +13,7 @@ class AvailabilityRequest extends AdminFormRequest
         return [
             'check_in_date' => ['required', 'date'],
             'check_out_date' => ['required', 'date', 'after:check_in_date'],
+            'guests' => ['nullable', 'integer', 'min:1', 'max:30'],
         ];
     }
 }

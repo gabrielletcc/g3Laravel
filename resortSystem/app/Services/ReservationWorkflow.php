@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\ReservationConflictException;
 use App\Models\Accommodation;
 use App\Models\Amenity;
+use App\Models\Package;
 use App\Models\Reservation;
 use App\Models\ReservationExperience;
 use App\Models\User;
@@ -136,10 +137,20 @@ class ReservationWorkflow
                 ]);
             }
 
+            // Same rule as online booking: the whole group has to fit.
+            $guests = (int) $data['adults'] + (int) $data['children'];
+            if ($accommodation->capacity < $guests) {
+                throw ValidationException::withMessages([
+                    'accommodation_id' => "{$accommodation->accommodation_name} sleeps up to {$accommodation->capacity}, but this group has {$guests}.",
+                ]);
+            }
+
             $customer = isset($data['user_id']) ? User::customers()->find($data['user_id']) : null;
-            $name = $customer?->name ?? $data['guest_name'];
+            $name = trim($data['first_name'].' '.$data['last_name']);
             $nights = Carbon::parse($data['check_in_date'])->diffInDays(Carbon::parse($data['check_out_date']));
             $villaTotal = $nights * (float) $accommodation->price_per_night;
+            $package = empty($data['package_id']) ? null : Package::find($data['package_id']);
+            $packageTotal = $package ? (float) $package->price : 0;
 
             // Add-ons the guest asked for at the desk. Prices are copied now, same as online bookings.
             $quantities = collect($data['amenities'] ?? [])->map(fn ($qty) => (int) $qty)->filter(fn ($qty) => $qty > 0);
@@ -158,17 +169,25 @@ class ReservationWorkflow
                 'subtotal' => $qty * (float) $amenities[$id]->price_per_use,
             ])->values();
 
-            $total = $villaTotal + $addOns->sum('subtotal');
+            $total = $villaTotal + $packageTotal + $addOns->sum('subtotal');
 
             $reservation = Reservation::create([
                 'user_id' => $customer?->getKey(),
                 'accommodation_id' => $accommodation->getKey(),
+                'package_id' => $package?->getKey(),
                 'check_in_date' => $data['check_in_date'],
                 'check_out_date' => $data['check_out_date'],
-                'first_name' => str($name)->before(' ')->toString(),
-                'last_name' => str($name)->contains(' ') ? str($name)->after(' ')->toString() : null,
-                'email' => $customer?->email,
+                'rooms' => $data['rooms'],
+                'adults' => $data['adults'],
+                'children' => $data['children'],
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'email' => ($data['email'] ?? null) ?: $customer?->email,
+                'mobile_number' => $data['mobile_number'],
+                'special_requests' => ($data['special_requests'] ?? null) ?: null,
+                'payment_method' => $data['payment_method'],
                 'villa_total' => $villaTotal,
+                'package_price' => $packageTotal,
                 'total_price' => $total,
                 'status' => Reservation::STATUS_APPROVED,
                 'source' => Reservation::SOURCE_WALK_IN,
@@ -179,9 +198,10 @@ class ReservationWorkflow
                 ReservationExperience::create(['reservation_id' => $reservation->getKey()] + $addOn);
             }
 
-            $extras = $addOns->isEmpty() ? '' : ' with '.$addOns
+            $extras = $addOns
                 ->map(fn ($addOn) => "{$addOn['quantity']}× {$amenities[$addOn['amenity_id']]->amenity_name}")
-                ->implode(', ');
+                ->when($package, fn ($list) => $list->prepend($package->package_name));
+            $extras = $extras->isEmpty() ? '' : ' with '.$extras->implode(', ');
 
             $this->logger->record("Added walk-in reservation {$reservation->code} for {$name} ({$accommodation->accommodation_name}){$extras}");
 

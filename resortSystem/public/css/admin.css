@@ -683,6 +683,8 @@ tr.is-selected [data-crud-edit] { border-color: var(--ad-ink); }
 .ad-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; padding: 0; border: 0; min-width: 0; }
 .ad-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ad-field-row .ad-field { margin-bottom: 14px; }
+.ad-field-row-3 { grid-template-columns: repeat(3, 1fr); }
+.ad-drawer-head + .ad-subhead { margin-top: 0; }
 
 .ad-label { font-size: 13px; font-weight: 600; padding: 0; }
 .ad-label small { display: block; font-weight: 400; color: var(--ad-muted); }

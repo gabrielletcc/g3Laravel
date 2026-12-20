@@ -129,9 +129,13 @@
         <dl class="ad-summary ad-summary-stack">
             <div><dt>Accommodation</dt><dd data-fill="accommodationCap"></dd></div>
             <div><dt>Dates</dt><dd data-fill="datesRate"></dd></div>
+            <div><dt>Guests</dt><dd data-fill="party"></dd></div>
+            <div><dt>Package</dt><dd data-fill="packageName"></dd></div>
             <div><dt>Amenities</dt><dd data-fill="amenityList"></dd></div>
             <div><dt>Total price</dt><dd class="ad-strong" data-fill="total"></dd></div>
-            <div><dt>Contact</dt><dd data-fill="email"></dd></div>
+            <div><dt>Payment</dt><dd data-fill="payment"></dd></div>
+            <div><dt>Contact</dt><dd data-fill="contact"></dd></div>
+            <div><dt>Requests</dt><dd data-fill="requests"></dd></div>
         </dl>
         <h3 class="ad-subhead">History</h3>
         <ul class="ad-history" data-fill-html="history"></ul>
@@ -139,7 +143,8 @@
     </div>
 </dialog>
 
-{{-- + Walk-in reservation (only on the Reservations page, which passes $customers) --}}
+{{-- + Walk-in reservation (only on the Reservations page, which passes $customers).
+     Same steps as the online booking: stay & group, villa, package & amenities, guest details, payment. --}}
 @isset($customers)
 <dialog class="ad-drawer" id="dlg-walkin" aria-labelledby="dlg-walkin-title">
     <form class="ad-drawer-body" data-form="walkin" action="{{ route('admin.reservations.store') }}"
@@ -148,18 +153,9 @@
             <h2 class="ad-drawer-title ad-drawer-title-sm" id="dlg-walkin-title">New walk-in reservation</h2>
             <button type="button" class="ad-icon-btn" data-close aria-label="Close">✕</button>
         </div>
-        <label class="ad-field">
-            <span class="ad-label">Guest</span>
-            <input type="text" name="guest_name" list="ad-customer-list" placeholder="Search customers or add new…" autocomplete="off">
-            <input type="hidden" name="user_id">
-            <datalist id="ad-customer-list">
-                @foreach ($customers as $customer)
-                    <option value="{{ $customer->name }}" data-id="{{ $customer->user_id }}">{{ $customer->email }}</option>
-                @endforeach
-            </datalist>
-            <span class="ad-hint" data-walkin-guest-hint>New guests are saved on the reservation only.</span>
-            <span class="ad-error" data-error="guest_name"></span>
-        </label>
+
+        {{-- 1. Stay & group --}}
+        <h3 class="ad-subhead">Stay</h3>
         <div class="ad-field-row">
             <label class="ad-field">
                 <span class="ad-label">Check-in</span>
@@ -172,13 +168,46 @@
                 <span class="ad-error" data-error="check_out_date"></span>
             </label>
         </div>
+        <div class="ad-field-row ad-field-row-3">
+            <label class="ad-field">
+                <span class="ad-label">Rooms</span>
+                <input type="number" name="rooms" value="1" min="1" max="10" step="1" inputmode="numeric">
+                <span class="ad-error" data-error="rooms"></span>
+            </label>
+            <label class="ad-field">
+                <span class="ad-label">Adults</span>
+                <input type="number" name="adults" value="2" min="1" max="20" step="1" inputmode="numeric">
+                <span class="ad-error" data-error="adults"></span>
+            </label>
+            <label class="ad-field">
+                <span class="ad-label">Children</span>
+                <input type="number" name="children" value="0" min="0" max="10" step="1" inputmode="numeric">
+                <span class="ad-error" data-error="children"></span>
+            </label>
+        </div>
+
+        {{-- 2. Villa --}}
         <label class="ad-field">
-            <span class="ad-label">Accommodation</span>
+            <span class="ad-label">Villa</span>
             <select name="accommodation_id"></select>
-            <span class="ad-hint">Only accommodations free for these dates are listed.</span>
+            <span class="ad-hint" data-walkin-villa-hint>Only villas that are free for these dates and fit the group are listed, best fit first.</span>
             <span class="ad-error" data-error="accommodation_id"></span>
         </label>
-        @if (! empty($amenities) && count($amenities))
+
+        {{-- 3. Package & amenities --}}
+        @if (count($packages))
+            <label class="ad-field">
+                <span class="ad-label">Package <span class="ad-muted">(optional)</span></span>
+                <select name="package_id">
+                    <option value="" data-price="0">No package</option>
+                    @foreach ($packages as $package)
+                        <option value="{{ $package->package_id }}" data-price="{{ (float) $package->price }}">{{ $package->package_name }} · ₱{{ number_format($package->price) }}</option>
+                    @endforeach
+                </select>
+                <span class="ad-error" data-error="package_id"></span>
+            </label>
+        @endif
+        @if (count($amenities))
             <fieldset class="ad-field ad-addons">
                 <legend class="ad-label">Amenities <span class="ad-muted">(optional)</span></legend>
                 @foreach ($amenities as $amenity)
@@ -195,6 +224,62 @@
                 <span class="ad-error" data-error="amenities"></span>
             </fieldset>
         @endif
+
+        {{-- 4. Guest details --}}
+        <h3 class="ad-subhead">Guest details</h3>
+        <label class="ad-field">
+            <span class="ad-label">Existing customer <span class="ad-muted">(optional)</span></span>
+            <input type="text" name="customer_search" list="ad-customer-list" placeholder="Search by name to fill in their details…" autocomplete="off">
+            <input type="hidden" name="user_id">
+            <datalist id="ad-customer-list">
+                @foreach ($customers as $customer)
+                    <option value="{{ $customer->name }}" data-id="{{ $customer->user_id }}" data-email="{{ $customer->email }}" data-mobile="{{ $customer->last_mobile }}">{{ $customer->email }}</option>
+                @endforeach
+            </datalist>
+            <span class="ad-hint" data-walkin-guest-hint>New guests are saved on the reservation only.</span>
+            <span class="ad-error" data-error="user_id"></span>
+        </label>
+        <div class="ad-field-row">
+            <label class="ad-field">
+                <span class="ad-label">First name</span>
+                <input type="text" name="first_name" maxlength="50" autocomplete="off">
+                <span class="ad-error" data-error="first_name"></span>
+            </label>
+            <label class="ad-field">
+                <span class="ad-label">Last name</span>
+                <input type="text" name="last_name" maxlength="50" autocomplete="off">
+                <span class="ad-error" data-error="last_name"></span>
+            </label>
+        </div>
+        <div class="ad-field-row">
+            <label class="ad-field">
+                <span class="ad-label">Mobile number</span>
+                <input type="tel" name="mobile_number" maxlength="20" placeholder="+63 917 123 4567" autocomplete="off">
+                <span class="ad-error" data-error="mobile_number"></span>
+            </label>
+            <label class="ad-field">
+                <span class="ad-label">Email <span class="ad-muted">(optional)</span></span>
+                <input type="email" name="email" maxlength="100" autocomplete="off">
+                <span class="ad-error" data-error="email"></span>
+            </label>
+        </div>
+        <label class="ad-field">
+            <span class="ad-label">Special requests <span class="ad-muted">(optional)</span></span>
+            <textarea name="special_requests" rows="2" maxlength="500" placeholder="e.g. Extra pillows, late check-out"></textarea>
+            <span class="ad-error" data-error="special_requests"></span>
+        </label>
+
+        {{-- 5. Payment --}}
+        <label class="ad-field">
+            <span class="ad-label">Payment method</span>
+            <select name="payment_method">
+                @foreach ($paymentMethods as $value => $label)
+                    <option value="{{ $value }}">{{ $label }}</option>
+                @endforeach
+            </select>
+            <span class="ad-error" data-error="payment_method"></span>
+        </label>
+
         <div class="ad-total-line">
             <span data-walkin-calc>—</span>
             <strong data-walkin-total>₱0</strong>

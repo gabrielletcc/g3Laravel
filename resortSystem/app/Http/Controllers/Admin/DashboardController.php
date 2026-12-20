@@ -18,7 +18,7 @@ class DashboardController extends Controller
     {
         $today = today();
         $tomorrow = today()->addDay();
-        $base = fn () => Reservation::with(['accommodation', 'user', 'experiences.amenity']);
+        $base = fn () => Reservation::with(['accommodation', 'user', 'package', 'experiences.amenity']);
 
         $checkInsToday = $base()->status(Reservation::STATUS_APPROVED)->whereDate('check_in_date', $today)->get();
         $monthQuery = Reservation::whereYear('check_in_date', $today->year)->whereMonth('check_in_date', $today->month);

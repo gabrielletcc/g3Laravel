@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\WalkInReservationRequest;
 use App\Http\Resources\ReservationResource;
 use App\Models\Accommodation;
 use App\Models\Amenity;
+use App\Models\Package;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Services\ReservationWorkflow;
@@ -28,7 +29,7 @@ class ReservationController extends Controller
 
     public function index(): View
     {
-        $reservations = Reservation::with(['accommodation', 'user', 'experiences.amenity'])
+        $reservations = Reservation::with(['accommodation', 'user', 'package', 'experiences.amenity'])
             // pending, checked in, approved, then the rest
             ->orderByRaw("CASE status WHEN 'pending' THEN 0 WHEN 'checked_in' THEN 1 WHEN 'approved' THEN 2 ELSE 3 END")
             ->orderBy('check_in_date')
@@ -37,8 +38,18 @@ class ReservationController extends Controller
         return view('admin.reservations.index', [
             'reservations' => $reservations,
             'counts' => $reservations->countBy('status'),
-            'customers' => User::customers()->orderBy('name')->get(['user_id', 'name', 'email']),
+            // last phone number they booked with, to prefill the walk-in form like the online booking does
+            'customers' => User::customers()
+                ->addSelect(['last_mobile' => Reservation::select('mobile_number')
+                    ->whereColumn('reservations.user_id', 'users.user_id')
+                    ->whereNotNull('mobile_number')
+                    ->latest()
+                    ->limit(1)])
+                ->orderBy('name')
+                ->get(['user_id', 'name', 'email']),
             'amenities' => Amenity::orderBy('amenity_name')->get(['amenity_id', 'amenity_name', 'price_per_use', 'unit_label']),
+            'packages' => Package::orderBy('package_id')->get(['package_id', 'package_name', 'price']),
+            'paymentMethods' => WalkInReservationRequest::paymentMethods(),
             'today' => today()->toDateString(),
         ]);
     }
@@ -46,7 +57,7 @@ class ReservationController extends Controller
     // Walk-in booking, saved as approved
     public function store(WalkInReservationRequest $request): JsonResponse|RedirectResponse
     {
-        $reservation = $this->workflow->createWalkIn($request->validated())->load(['accommodation', 'user', 'experiences.amenity']);
+        $reservation = $this->workflow->createWalkIn($request->validated())->load(['accommodation', 'user', 'package', 'experiences.amenity']);
 
         return $this->respond($request, "{$reservation->code} saved for {$reservation->guest_name}", [
             'reservation' => (new ReservationResource($reservation))->resolve($request),
@@ -54,11 +65,18 @@ class ReservationController extends Controller
         ], 201);
     }
 
-    // Free villas for the walk-in form's dates
+    // Free villas for the walk-in form's dates that fit the group,
+    // best fit first (same order as "Recommended" on the online booking).
     public function availability(AvailabilityRequest $request): JsonResponse
     {
+        $guests = (int) $request->validated('guests', 1);
+
         $free = Accommodation::freeBetween($request->validated('check_in_date'), $request->validated('check_out_date'))
-            ->orderBy('accommodation_name')
+            ->where('capacity', '>=', $guests)
+            ->orderByRaw('CASE WHEN min_guests <= ? THEN 0 ELSE 1 END', [$guests])
+            ->orderBy('capacity')
+            ->orderBy('price_per_night')
+            ->orderBy('accommodation_id')
             ->get(['accommodation_id', 'accommodation_name', 'price_per_night', 'capacity']);
 
         return response()->json([

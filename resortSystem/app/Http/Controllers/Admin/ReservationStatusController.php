@@ -72,7 +72,7 @@ class ReservationStatusController extends Controller
 
     private function updated(Request $request, Reservation $reservation, string $message): JsonResponse|RedirectResponse
     {
-        $reservation->refresh()->load(['accommodation', 'user', 'experiences.amenity']);
+        $reservation->refresh()->load(['accommodation', 'user', 'package', 'experiences.amenity']);
 
         return $this->respond($request, $message, [
             'reservation' => (new ReservationResource($reservation))->resolve($request),
