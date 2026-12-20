@@ -17,10 +17,25 @@ class Accommodation extends Model
         'capacity',
         'price_per_night',
         'availability_status',
+        'category',
+        'villa_type',
+        'min_guests',
+        'size_sqm',
+        'bed_setup',
+        'overview',
+        'highlights',
+    ];
+
+    // fields the admin form edits, also sent to it as the row's data-item
+    public const FORM_FIELDS = [
+        'accommodation_id', 'accommodation_name', 'category', 'villa_type', 'description', 'overview',
+        'capacity', 'min_guests', 'size_sqm', 'bed_setup', 'highlights', 'price_per_night', 'availability_status',
     ];
 
     protected $casts = [
         'capacity' => 'integer',
+        'min_guests' => 'integer',
+        'size_sqm' => 'integer',
         'price_per_night' => 'decimal:2',
     ];
 

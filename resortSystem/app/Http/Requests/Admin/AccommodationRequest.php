@@ -24,6 +24,16 @@ class AccommodationRequest extends AdminFormRequest
             'capacity' => ['required', 'integer', 'min:1', 'max:50'],
             'price_per_night' => ['required', 'numeric', 'min:0', 'max:9999999'],
             'availability_status' => ['required', Rule::in(array_keys(Accommodation::STATUSES))],
+
+            // Shown on the guest Villas, Home and booking pages.
+            'category' => ['required', 'string', 'max:100'],
+            'villa_type' => ['required', 'string', 'max:100'],
+            'min_guests' => ['required', 'integer', 'min:1', 'lte:capacity'],
+            'size_sqm' => ['required', 'integer', 'min:1', 'max:10000'],
+            'bed_setup' => ['required', 'string', 'max:100'],
+            'overview' => ['required', 'string', 'max:2000'],
+            // comma separated, e.g. "Private pool, Ocean view"
+            'highlights' => ['nullable', 'string', 'max:500'],
         ];
     }
 
@@ -34,6 +44,10 @@ class AccommodationRequest extends AdminFormRequest
             'capacity.min' => 'Must be at least 1.',
             'capacity.max' => 'Must be :max or fewer.',
             'price_per_night.min' => 'Must be 0 or more.',
+            'min_guests.min' => 'Must be at least 1.',
+            'min_guests.lte' => 'Can’t be more than the capacity.',
+            'size_sqm.min' => 'Must be at least 1.',
+            'size_sqm.max' => 'Must be :max or less.',
         ];
     }
 }

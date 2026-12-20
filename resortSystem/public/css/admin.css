@@ -767,6 +767,7 @@ tr.is-selected [data-crud-edit] { border-color: var(--ad-ink); }
 
 .ad-modal { width: min(460px, calc(100vw - 32px)); border-radius: 16px; }
 .ad-modal-sm { width: min(420px, calc(100vw - 32px)); }
+.ad-modal-lg { width: min(640px, calc(100vw - 32px)); }
 
 .ad-modal::backdrop, .ad-drawer::backdrop { background: rgba(60, 52, 44, .38); }
 

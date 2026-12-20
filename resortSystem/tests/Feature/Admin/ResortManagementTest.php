@@ -27,35 +27,61 @@ class ResortManagementTest extends AdminTestCase
             'capacity' => 0,
             'price_per_night' => '',
             'availability_status' => 'closed',
+            'category' => '',
+            'min_guests' => 3,
+            'size_sqm' => 0,
         ])->assertStatus(422)->assertJsonValidationErrors([
             'accommodation_name' => 'An accommodation with this name already exists.',
             'description' => 'Required.',
             'capacity' => 'Must be at least 1.',
             'price_per_night' => 'Required.',
             'availability_status',
-        ]);
+            'category' => 'Required.',
+            'villa_type' => 'Required.',
+            'min_guests' => 'Can’t be more than the capacity.',
+            'size_sqm' => 'Must be at least 1.',
+            'bed_setup' => 'Required.',
+            'overview' => 'Required.',
+        ])->assertJsonMissingValidationErrors('highlights');
+    }
+
+    // Everything the guest pages show about a villa, as the admin form sends it.
+    private function villaDetails(array $overrides = []): array
+    {
+        return $overrides + [
+            'accommodation_name' => 'Garden Room',
+            'category' => 'Couples Sanctuary',
+            'villa_type' => 'Garden Studio',
+            'description' => 'Cozy room for couples',
+            'overview' => 'A quiet studio facing the garden.',
+            'capacity' => 2,
+            'min_guests' => 1,
+            'size_sqm' => 40,
+            'bed_setup' => '1 Queen Bed',
+            'highlights' => 'Garden view, Rain shower',
+            'price_per_night' => 4200,
+            'availability_status' => 'available',
+        ];
     }
 
     public function test_accommodation_crud(): void
     {
-        $this->postJson(route('admin.accommodations.store'), [
-            'accommodation_name' => 'Garden Room',
-            'description' => 'Cozy room for couples',
-            'capacity' => 2,
-            'price_per_night' => 4200,
-            'availability_status' => 'available',
-        ])->assertCreated()->assertJsonPath('message', 'Garden Room saved');
+        $this->postJson(route('admin.accommodations.store'), $this->villaDetails())
+            ->assertCreated()->assertJsonPath('message', 'Garden Room saved');
 
         $room = Accommodation::where('accommodation_name', 'Garden Room')->firstOrFail();
+        $this->assertSame('Garden Studio', $room->villa_type);
+        $this->assertSame(40, $room->size_sqm);
+
+        // the villa shows its details on the guest Villas page
+        $this->get(route('villas.index'))->assertOk()
+            ->assertSee('Couples Sanctuary')
+            ->assertSee('A quiet studio facing the garden.')
+            ->assertSee('40 sqm');
 
         // Keeping its own name is not a duplicate.
-        $this->putJson(route('admin.accommodations.update', $room), [
-            'accommodation_name' => 'Garden Room',
-            'description' => 'Cozy room for couples',
-            'capacity' => 2,
-            'price_per_night' => 4500,
-            'availability_status' => 'available',
-        ])->assertOk();
+        $this->putJson(route('admin.accommodations.update', $room), $this->villaDetails(['price_per_night' => 4500]))
+            ->assertOk();
         $this->assertDatabaseHas('logs', ['action' => 'Updated price_per_night of Garden Room from ₱4,200 to ₱4,500']);
 
         $this->deleteJson(route('admin.accommodations.destroy', $room))->assertOk();

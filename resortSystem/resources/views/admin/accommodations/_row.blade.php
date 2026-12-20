@@ -1,5 +1,5 @@
 {{-- Accommodation table row. Also returned by the server after saving. --}}
-<tr data-item="{{ json_encode($accommodation->only(['accommodation_id', 'accommodation_name', 'description', 'capacity', 'price_per_night', 'availability_status'])) }}"
+<tr data-item="{{ json_encode($accommodation->only(\App\Models\Accommodation::FORM_FIELDS)) }}"
     data-name="{{ $accommodation->accommodation_name }}"
     data-active="{{ $accommodation->activeReservations->pluck('code')->implode(', ') }}"
     data-update-url="{{ route('admin.accommodations.update', $accommodation) }}"
