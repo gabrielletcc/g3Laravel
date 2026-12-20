@@ -1,3 +1,4 @@
+{{-- Not used. See emails/reservations/received. --}}
 @extends('emails.layout')
 
 @section('preheader', 'We\'ve received your reservation ' . $reservation->reference . '.')

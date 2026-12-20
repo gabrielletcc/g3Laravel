@@ -1,3 +1,4 @@
+{{-- Booking step 1: dates and guests. --}}
 @extends('customer.layouts.app')
 
 @section('title', 'Book With Us')

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Add-on experience (spa, tours, etc). Priced per use.
 class Amenity extends Model
 {
     protected $table = 'amenities';

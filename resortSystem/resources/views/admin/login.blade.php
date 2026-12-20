@@ -1,3 +1,4 @@
+{{-- Staff login page. --}}
 @extends('admin.layouts.auth')
 
 @section('title', 'Staff sign in')

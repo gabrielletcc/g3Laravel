@@ -2,7 +2,7 @@
 
 namespace App\Mail;
 
-/** Sent when staff decline a reservation, with the reason and their message. */
+// Sent when staff decline a booking.
 class ReservationDeclined extends ReservationMail
 {
     protected function subjectLine(): string

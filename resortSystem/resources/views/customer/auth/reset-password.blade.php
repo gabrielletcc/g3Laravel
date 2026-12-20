@@ -1,3 +1,4 @@
+{{-- Guest reset password page. --}}
 @extends('customer.layouts.app')
 
 @section('title', 'Reset Password')

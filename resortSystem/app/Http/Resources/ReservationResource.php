@@ -7,13 +7,8 @@ use App\Models\Reservation;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/**
- * What the admin pages know about one reservation: printed into each row as
- * data-res, and returned after every status change so admin.js can update
- * the row, the dialogs and the drawer in place.
- *
- * @mixin Reservation
- */
+// Reservation JSON for admin.js (data-res on each row).
+// If you add a field, update admin.js too.
 class ReservationResource extends JsonResource
 {
     /**
@@ -36,6 +31,11 @@ class ReservationResource extends JsonResource
             'check_out' => $this->check_out_date->toDateString(),
             'nights' => $this->nights,
             'total' => (float) $this->total_price,
+            'amenities' => $this->experiences->map(fn ($experience) => [
+                'name' => $experience->amenity?->amenity_name ?? 'Deleted amenity',
+                'quantity' => $experience->quantity,
+                'subtotal' => (float) $experience->subtotal,
+            ])->values()->all(),
             'status' => $this->status,
             'status_label' => $this->status_label,
             'conflict' => $conflict ? ReservationConflictException::describe($this->resource, $conflict) : null,

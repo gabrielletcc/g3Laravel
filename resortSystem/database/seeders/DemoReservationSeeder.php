@@ -7,11 +7,7 @@ use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
-/**
- * A few reservations around today so the dashboard has something to show:
- * pending ones to approve, an arrival today and a guest checking out
- * tomorrow. Skipped when there are already reservations besides these.
- */
+// Demo bookings around today so the dashboard has data. Runs once.
 class DemoReservationSeeder extends Seeder
 {
     public function run(): void
@@ -27,7 +23,7 @@ class DemoReservationSeeder extends Seeder
         );
 
         $stays = [
-            // [villa index, guest, email, check-in offset, nights, status]
+            // [villa #, guest, email, days from today, nights, status, account]
             [0, 'Maria Santos', 'maria.s@email.com', 6, 2, Reservation::STATUS_PENDING, $customer],
             [1, 'Paolo Reyes', 'paolo.r@email.com', 9, 1, Reservation::STATUS_PENDING, null],
             [2, 'Angela Cruz', 'angela.c@email.com', 13, 3, Reservation::STATUS_PENDING, null],

@@ -1,3 +1,4 @@
+{{-- Admin > Logs. --}}
 @extends('admin.layouts.app')
 
 @section('title', 'Activity logs')

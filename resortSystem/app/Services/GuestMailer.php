@@ -10,11 +10,7 @@ use App\Models\Reservation;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
-/**
- * Emails the guest about their reservation. A mail server that is down must
- * never undo a booking or an approval, so failures are reported to the log
- * and the request carries on.
- */
+// Sends reservation emails. Mail errors are logged, never thrown.
 class GuestMailer
 {
     public function received(Reservation $reservation): bool

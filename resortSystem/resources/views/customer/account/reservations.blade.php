@@ -1,3 +1,4 @@
+{{-- My reservations list. --}}
 @extends('customer.layouts.app')
 
 @section('title', 'My Reservations')

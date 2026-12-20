@@ -5,6 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+// Villa details for the guest site + seeds the 5 villas.
 return new class extends Migration
 {
     public function up(): void

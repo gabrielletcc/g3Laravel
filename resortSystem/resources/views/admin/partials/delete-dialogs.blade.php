@@ -1,3 +1,4 @@
+{{-- Delete dialogs (normal + blocked) for accommodations/amenities/packages. --}}
 {{-- Delete · confirm --}}
 <dialog class="ad-modal ad-modal-sm" id="dlg-delete" aria-labelledby="dlg-delete-title">
     <div class="ad-modal-body">

@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+// Admin > Packages. Add/edit/delete packages.
 class PackageController extends Controller
 {
     use RespondsToAdminRequests;
@@ -53,6 +54,8 @@ class PackageController extends Controller
     }
 
     /**
+     * Form fields + inclusions as text.
+     *
      * @return array<string, mixed>
      */
     private function attributes(PackageRequest $request): array

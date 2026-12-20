@@ -1,4 +1,4 @@
-{{-- One row on "My reservations". $reservation (with accommodation) --}}
+{{-- One reservation on the My reservations list. --}}
 @php
     $villa = $reservation->accommodation;
     $guests = (int) $reservation->adults + (int) $reservation->children;

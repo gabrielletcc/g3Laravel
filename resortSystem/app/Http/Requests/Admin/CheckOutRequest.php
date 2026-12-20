@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Models\Accommodation;
 use Illuminate\Validation\Rule;
 
+// Check out dialog. 'after' = villa status after checkout.
 class CheckOutRequest extends AdminFormRequest
 {
     /**

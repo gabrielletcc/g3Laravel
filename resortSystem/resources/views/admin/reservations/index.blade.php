@@ -1,3 +1,4 @@
+{{-- Admin > Reservations. --}}
 @extends('admin.layouts.app')
 
 @section('title', 'Reservations')

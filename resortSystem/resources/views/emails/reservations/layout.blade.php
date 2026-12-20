@@ -1,3 +1,4 @@
+{{-- Layout for the payment email. Sections: eyebrow, heading, intro, content, cta --}}
 @php
     $logo = isset($message) ? $message->embed(public_path('images/customer/brand/logo-full.png')) : url('/images/customer/brand/logo-full.png');
     $mark = isset($message) ? $message->embed(public_path('images/customer/brand/logo-mark.png')) : url('/images/customer/brand/logo-mark.png');

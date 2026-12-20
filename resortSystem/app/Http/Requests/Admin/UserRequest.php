@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Models\User;
 use Illuminate\Validation\Rule;
 
+// Add/edit user form. Username and email are lowercased.
 class UserRequest extends AdminFormRequest
 {
     protected function prepareForValidation(): void
@@ -34,7 +35,7 @@ class UserRequest extends AdminFormRequest
                 'required', 'string', 'email', 'max:100',
                 Rule::unique('users', 'email')->ignore($user?->getKey(), 'user_id'),
             ],
-            // An admin can't change their own role, so there is always at least one admin.
+            // can't change your own role (so there's always an admin)
             'role' => $this->isEditingSelf()
                 ? ['prohibited']
                 : ['required', Rule::in(array_keys(User::ROLES))],

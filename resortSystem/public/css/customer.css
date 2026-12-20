@@ -1,8 +1,4 @@
-/* ==========================================================================
-   Casa de Luna — customer side
-   Palette: ink #1B1917 · umber #6F482C · sea #90BBBF · sand #C1AD8E · taupe #9C826A
-   Type: Cormorant Garamond (display) · Inter (text)
-   ========================================================================== */
+/* Guest site styles. Classes start with cl-. */
 
 :root {
     --ink: #1B1917;
@@ -36,7 +32,7 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition: none !important; animation: none !important; }
-    /* Keep the carousel timer running (it is a slow fill, not movement); slides just swap without fading. */
+    /* keep the carousel timer, just no fade */
     .cl-carousel-progress span.is-running { animation: cl-progress var(--slide-time, 6s) linear forwards !important; }
 }
 
@@ -347,8 +343,7 @@ ul, ol { padding: 0; list-style: none; }
     text-align: center; color: var(--cream);
 }
 .cl-hero--tall { min-height: clamp(480px, 78vh, 760px); }
-/* A card overlaps the bottom of these heroes (.cl-hero-overlap pulls it up 96px),
-   so keep the hero text clear of it. */
+/* room for the search card that overlaps the hero */
 .cl-hero--has-card { padding-bottom: calc(96px + 56px); }
 .cl-hero-media { position: absolute; inset: 0; z-index: -1; min-height: 0; }
 .cl-hero-content { max-width: 760px; animation: cl-rise .9s var(--ease) both; }
@@ -546,10 +541,7 @@ textarea.cl-input { resize: vertical; min-height: 120px; line-height: 1.6; }
 .cl-rate { font-family: var(--serif); font-size: 32px; line-height: 1; }
 .cl-rate span { font-family: var(--sans); font-size: 12px; color: var(--muted); }
 
-/* ---------- Scroll reveal (js/customer/reveal.js) ----------
-   Only hidden once the script has marked <html> with .cl-js, so content never
-   stays invisible without JavaScript. Reduced-motion users get no movement:
-   the global rule at the top switches the transitions off. */
+/* ---------- Scroll reveal (reveal.js). Only hidden when JS is on (.cl-js) ---------- */
 .cl-js [data-reveal] {
     opacity: 0; transform: translateY(48px);
     transition: opacity 1s var(--ease), transform 1.1s var(--ease);
@@ -557,7 +549,7 @@ textarea.cl-input { resize: vertical; min-height: 120px; line-height: 1.6; }
 .cl-js [data-reveal].is-revealed { opacity: 1; transform: none; transition-delay: var(--reveal-delay, 0s); }
 .cl-js .cl-exp-card[data-reveal].is-revealed:hover { transform: translateY(-4px); transition-delay: 0s; }
 
-/* Villa rows: the photo wipes open from its outer edge, then the text rises in line by line. */
+/* Villa rows: photo wipe, then text */
 .cl-js .cl-villa-row[data-reveal] .cl-villa-row-media {
     clip-path: inset(0 100% 0 0);
     transition: clip-path 1.3s cubic-bezier(.65, 0, .25, 1) .1s;

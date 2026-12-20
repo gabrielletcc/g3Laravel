@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// Base for admin tests. Logged in as admin, with helpers for test data.
 abstract class AdminTestCase extends TestCase
 {
     use RefreshDatabase;

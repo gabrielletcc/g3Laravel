@@ -1,3 +1,4 @@
+{{-- Booking approved email. --}}
 @extends('emails.layout')
 
 @section('title', 'Your stay is confirmed')

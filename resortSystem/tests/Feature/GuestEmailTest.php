@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
+// Reservation emails to guests.
 class GuestEmailTest extends TestCase
 {
     use RefreshDatabase;

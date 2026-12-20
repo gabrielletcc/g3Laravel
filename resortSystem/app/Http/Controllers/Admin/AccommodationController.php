@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Number;
 use Illuminate\View\View;
 
+// Admin > Accommodations. Add/edit/delete villas, returns the updated row html.
 class AccommodationController extends Controller
 {
     use RespondsToAdminRequests;
@@ -46,10 +47,7 @@ class AccommodationController extends Controller
         return $this->saved($request, $accommodation);
     }
 
-    /**
-     * Blocked while the accommodation has upcoming or current reservations
-     * (guests would lose their booking): the page offers Maintenance instead.
-     */
+    // Can't delete a villa with active bookings (409). The page offers Maintenance instead.
     public function destroy(Request $request, Accommodation $accommodation): JsonResponse|RedirectResponse
     {
         $active = $accommodation->activeReservations()->get();
@@ -70,7 +68,7 @@ class AccommodationController extends Controller
         return $this->respond($request, "“{$name}” deleted");
     }
 
-    /** "Set to Maintenance" from the blocked-delete dialog. */
+    // "Set to Maintenance" button in the can't-delete dialog
     public function maintenance(Request $request, Accommodation $accommodation): JsonResponse|RedirectResponse
     {
         $accommodation->update(['availability_status' => Accommodation::STATUS_MAINTENANCE]);
@@ -87,6 +85,8 @@ class AccommodationController extends Controller
     }
 
     /**
+     * Log message that says what changed.
+     *
      * @param  array<string, mixed>  $before
      */
     private function describeUpdate(Accommodation $accommodation, array $before): string

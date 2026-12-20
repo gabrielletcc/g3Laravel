@@ -15,8 +15,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
+// Guest booking flow (/book-with-us):
+// search -> villas -> experiences -> guest details -> confirm -> confirmation.
+// Booking is kept in session('booking') until confirm() saves it.
 class BookingController extends Controller
 {
+    // key => [label, description]
     public const PAYMENT_METHODS = [
         'card' => ['Credit/debit card', 'VISA, Mastercard'],
         'gcash' => ['GCash', 'Pay with your GCash wallet'],
@@ -24,6 +28,7 @@ class BookingController extends Controller
         'bank_transfer' => ['Bank Transfer', 'Reservation held until payment is verified'],
     ];
 
+    // ?villa=ID from "Book this villa", saved for the next step
     public function search(Request $request)
     {
         if ($request->filled('villa')) {
@@ -55,6 +60,7 @@ class BookingController extends Controller
                 $booking['accommodation_id'] = session()->pull('preferred_villa');
             }
 
+            // drop the villa if the group no longer fits
             if (isset($booking['accommodation_id'])) {
                 $villa = Accommodation::find($booking['accommodation_id']);
                 if (! $villa || $villa->capacity < $booking['adults'] + $booking['children']) {
@@ -157,11 +163,7 @@ class BookingController extends Controller
         return redirect()->route('booking.guest-details');
     }
 
-    /**
-     * "Sign in to fill in your details": send the guest to the sign-in page
-     * and bring them back to this booking afterwards. The booking itself
-     * lives in the session, which survives signing in.
-     */
+    // "Sign in to fill in your details", comes back here after login
     public function signIn()
     {
         return Auth::check()
@@ -180,7 +182,7 @@ class BookingController extends Controller
         $paymentMethods = self::PAYMENT_METHODS;
         $guest = $this->signedInGuest();
 
-        // Pre-fill from the account, and the phone number from their last booking.
+        // prefill from the account + last used phone number
         $prefill = [];
         if ($guest) {
             [$first, $last] = array_pad(explode(' ', trim($guest->name), 2), 2, '');
@@ -277,6 +279,7 @@ class BookingController extends Controller
         return redirect()->route('booking.confirmation', $reservation->reservation_id);
     }
 
+    // only for whoever just booked (session check)
     public function confirmation($id)
     {
         abort_unless((int) session('last_reservation_id') === (int) $id, 404);
@@ -308,7 +311,7 @@ class BookingController extends Controller
         return view('customer.booking.confirmation', compact('reservation', 'experiences', 'nights', 'paymentMethods'));
     }
 
-    /** The signed-in customer, if any. Staff browsing the site book as guests. */
+    // Logged in customer or null (staff book as guests)
     private function signedInGuest(): ?User
     {
         $user = Auth::user();
@@ -321,6 +324,7 @@ class BookingController extends Controller
         return (int) Carbon::parse($booking['check_in_date'])->diffInDays(Carbon::parse($booking['check_out_date']));
     }
 
+    // Totals for the summary and the saved reservation
     private function buildSummary(array $booking): array
     {
         $nights = $this->nights($booking);

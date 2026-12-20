@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+// Check in dialog checkboxes.
 class CheckInRequest extends AdminFormRequest
 {
     /**

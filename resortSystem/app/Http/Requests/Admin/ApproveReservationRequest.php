@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+// Approve dialog. Note is optional.
 class ApproveReservationRequest extends AdminFormRequest
 {
     /**

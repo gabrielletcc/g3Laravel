@@ -1,3 +1,4 @@
+{{-- Booking summary card for the payment email. --}}
 @php
     $serif = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";
     $villaName = $reservation->accommodation->accommodation_name ?? 'Your villa';

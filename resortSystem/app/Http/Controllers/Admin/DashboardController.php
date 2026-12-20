@@ -9,6 +9,7 @@ use App\Models\Reservation;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
+// Admin dashboard (/admin). Stats, upcoming stays, arrivals/departures, recent logs.
 class DashboardController extends Controller
 {
     private const LIST_LIMIT = 5;
@@ -17,7 +18,7 @@ class DashboardController extends Controller
     {
         $today = today();
         $tomorrow = today()->addDay();
-        $base = fn () => Reservation::with(['accommodation', 'user']);
+        $base = fn () => Reservation::with(['accommodation', 'user', 'experiences.amenity']);
 
         $checkInsToday = $base()->status(Reservation::STATUS_APPROVED)->whereDate('check_in_date', $today)->get();
         $monthQuery = Reservation::whereYear('check_in_date', $today->year)->whereMonth('check_in_date', $today->month);
@@ -47,7 +48,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Arrivals (approved, checking in that day) and departures (checked in, leaving that day).
+     * Arrivals and departures for one day.
      *
      * @return \Illuminate\Support\Collection<int, array{reservation: Reservation, move: string}>
      */

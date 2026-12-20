@@ -16,10 +16,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
-/**
- * The buttons on a reservation row: Approve (with Undo), Decline, Check in,
- * Check out. The rules for each step live in ReservationWorkflow.
- */
+// Approve / undo / decline / check in / check out buttons.
+// Logic is in ReservationWorkflow, this just calls it.
 class ReservationStatusController extends Controller
 {
     use RespondsToAdminRequests;
@@ -74,7 +72,7 @@ class ReservationStatusController extends Controller
 
     private function updated(Request $request, Reservation $reservation, string $message): JsonResponse|RedirectResponse
     {
-        $reservation->refresh()->load(['accommodation', 'user']);
+        $reservation->refresh()->load(['accommodation', 'user', 'experiences.amenity']);
 
         return $this->respond($request, $message, [
             'reservation' => (new ReservationResource($reservation))->resolve($request),

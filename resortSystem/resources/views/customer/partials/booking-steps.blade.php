@@ -1,3 +1,4 @@
+{{-- Booking step indicator. 'step' => 1-4 --}}
 @php
     $steps = [
         1 => ['Search', route('booking.search')],

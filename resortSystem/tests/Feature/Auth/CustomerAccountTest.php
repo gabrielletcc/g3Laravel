@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
+// Guest sign up, sign in and password reset.
 class CustomerAccountTest extends TestCase
 {
     use RefreshDatabase;

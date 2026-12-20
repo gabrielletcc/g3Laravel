@@ -1,4 +1,4 @@
-{{-- Split layout for the staff login, password reset and "choose a new password" pages. --}}
+{{-- Layout for staff login / reset / change password pages. --}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

@@ -1,13 +1,7 @@
-/*
- * Confirmation before sending a form.
- * A form with data-confirm="<question>" opens #cl-confirm first (markup in
- * customer/partials/confirm-dialog.blade.php) and is only sent after "Confirm".
- * The browser's own field checks run before the dialog, so it never asks about
- * a form that can't be sent anyway.
- */
+// Asks before submitting any form with data-confirm.
 (function () {
     var dialog = document.getElementById('cl-confirm');
-    if (!dialog || typeof dialog.showModal !== 'function') return; // no dialog support: forms send as usual
+    if (!dialog || typeof dialog.showModal !== 'function') return; // old browser without <dialog>, forms just send normally
 
     var title = dialog.querySelector('[data-confirm-title]');
     var body = dialog.querySelector('[data-confirm-body]');
@@ -18,7 +12,7 @@
     document.addEventListener('submit', function (e) {
         var form = e.target;
         if (!form.matches || !form.matches('form[data-confirm]')) return;
-        if (form.dataset.confirmed === '1') return; // already confirmed: let it through
+        if (form.dataset.confirmed === '1') return; // they already said yes, let it go
 
         e.preventDefault();
         var d = form.dataset;
@@ -39,7 +33,7 @@
     accept.addEventListener('click', function () { dialog.close('ok'); });
 
     dialog.addEventListener('click', function (e) {
-        // × and "Go back", or a click on the backdrop (the <dialog> element itself).
+        // ×, Go back, or backdrop
         if (e.target === dialog || e.target.closest('[data-confirm-dismiss]')) dialog.close();
     });
 

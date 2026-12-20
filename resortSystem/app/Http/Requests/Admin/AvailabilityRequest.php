@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+// Dates for the walk-in availability check.
 class AvailabilityRequest extends AdminFormRequest
 {
     /**

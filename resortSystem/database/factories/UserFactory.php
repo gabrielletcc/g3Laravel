@@ -7,19 +7,13 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
-/**
- * @extends Factory<User>
- */
+// Test users. Customer by default, use ->admin() or ->employee() for staff.
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
+    // hashed once, reused
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
-     *
      * @return array<string, mixed>
      */
     public function definition(): array
@@ -45,9 +39,7 @@ class UserFactory extends Factory
         return $this->state(fn () => ['role' => 'employee']);
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
+    // unverified email
     public function unverified(): static
     {
         return $this->state(fn (array $attributes) => [

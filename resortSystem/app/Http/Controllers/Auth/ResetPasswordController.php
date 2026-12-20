@@ -13,11 +13,8 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
-/**
- * The page a reset link opens (route name "password.reset" is what
- * Laravel's reset email links to). Staff get the admin-styled page,
- * guests the customer-styled one, decided by the email in the link.
- */
+// Reset password page from the email link.
+// Route name must stay "password.reset", Laravel's email uses it.
 class ResetPasswordController extends Controller
 {
     public function __construct(private ActivityLogger $logger)

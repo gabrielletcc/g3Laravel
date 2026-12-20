@@ -1,7 +1,4 @@
-{{--
-    "Tonight" card: six states. The moon fills as the resort gets busier.
-    Expects: $arrivals, $departures, $pending, $occupied, $total
---}}
+{{-- "Tonight" card in the sidebar. --}}
 @php
     $isNight = now()->hour >= 18 || now()->hour < 5;
     $plural = fn ($n, $word) => $n . ' ' . $word . ($n === 1 ? '' : 's');

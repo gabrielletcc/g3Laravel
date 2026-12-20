@@ -1,3 +1,4 @@
+{{-- Change temp password page. --}}
 @extends('admin.layouts.auth')
 
 @section('title', 'Choose a new password')

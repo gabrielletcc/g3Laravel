@@ -1,11 +1,4 @@
-/*
- * Home page villa carousel.
- * Advances on its own: each slide stays up while the progress line under it
- * fills, then the next slide fades in. The dots jump to a slide, the arrow
- * keys move between dots, and swiping works on touch screens. It pauses while
- * the pointer is over a slide, while keyboard focus is inside it, and while
- * the browser tab is hidden.
- */
+// Home page villa slideshow.
 document.addEventListener('DOMContentLoaded', function () {
     var carousel = document.getElementById('villa-carousel');
     if (!carousel) return;
@@ -57,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
         carousel.classList.toggle('is-paused', Object.keys(pausedBy).length > 0);
     }
 
-    // The progress line's fill animation is the timer: when it finishes, move on.
+    // next slide when the progress animation ends
     if (progress) {
         progress.addEventListener('animationend', function () {
             show(current + 1);
@@ -89,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function () {
         setPaused('hidden-tab', document.hidden);
     });
 
-    // Swipe left / right on touch screens.
+    // swipe on phones
     var startX = null;
     carousel.addEventListener('touchstart', function (e) {
         startX = e.touches[0].clientX;

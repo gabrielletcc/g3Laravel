@@ -6,10 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/**
- * One line in the admin Activity logs. Read-only after it is written:
- * use App\Services\ActivityLogger to create entries.
- */
+// Activity log entry. Create with ActivityLogger, don't edit.
 class Log extends Model
 {
     protected $table = 'logs';
@@ -36,7 +33,7 @@ class Log extends Model
     }
 
     /**
-     * Filters from the Logs page and the CSV export: user, from, to, q.
+     * Logs page filters: user, from, to, q
      *
      * @param  array<string, mixed>  $filters
      */

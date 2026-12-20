@@ -1,3 +1,4 @@
+{{-- Guest sign up. --}}
 @extends('customer.layouts.app')
 
 @section('title', 'Create Account')

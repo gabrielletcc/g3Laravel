@@ -1,3 +1,4 @@
+{{-- Guest site layout. Sections: title, content, body-class. Scripts: @push('scripts'). --}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

@@ -6,11 +6,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
-/**
- * Admin buttons call the server with fetch() and expect JSON, so the page can
- * update in place and show a toast. A plain form post (JavaScript off) gets a
- * redirect back with the same message flashed as a toast.
- */
+// Admin responses: JSON for fetch() calls, redirect + toast for normal posts.
+// Usage: return $this->respond($request, 'Saved', ['html' => $row]);
 trait RespondsToAdminRequests
 {
     /**

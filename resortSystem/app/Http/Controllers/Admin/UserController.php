@@ -12,10 +12,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/**
- * Admin only. Passwords never leave the server except the one-time
- * temporary password returned when an account is created or reset.
- */
+// Admin > Users (admin only). Create and edit accounts.
+// New accounts get a temp password that's shown once.
 class UserController extends Controller
 {
     use RespondsToAdminRequests;

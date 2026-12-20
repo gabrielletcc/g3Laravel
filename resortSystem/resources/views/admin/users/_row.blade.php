@@ -1,3 +1,4 @@
+{{-- User table row. $me = logged in admin. --}}
 <tr data-item="{{ json_encode($user->only(['user_id', 'name', 'username', 'email', 'role'])) }}"
     data-filter="{{ $user->role }}"
     data-name="{{ $user->name }}"

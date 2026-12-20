@@ -8,44 +8,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
+// Booking. pending -> approved -> checked_in -> checked_out (or declined / cancelled).
+// Change status through ReservationWorkflow, not directly.
+// code = RES-0001 (staff), reference = CDL-000001 (guests).
 class Reservation extends Model
 {
-    public const STATUS_PENDING = 'pending';
-    public const STATUS_APPROVED = 'approved';
-    public const STATUS_CHECKED_IN = 'checked_in';
-    public const STATUS_CHECKED_OUT = 'checked_out';
-    public const STATUS_DECLINED = 'declined';
-    public const STATUS_CANCELLED = 'cancelled';
-
-    public const STATUSES = [
-        self::STATUS_PENDING => 'Pending',
-        self::STATUS_APPROVED => 'Approved',
-        self::STATUS_CHECKED_IN => 'Checked in',
-        self::STATUS_CHECKED_OUT => 'Checked out',
-        self::STATUS_DECLINED => 'Declined',
-        self::STATUS_CANCELLED => 'Cancelled',
-    ];
-
-    /** Statuses that hold the accommodation, so no other stay may overlap them. */
-    public const BLOCKING_STATUSES = [self::STATUS_APPROVED, self::STATUS_CHECKED_IN];
-
-    /** Statuses that still matter for the future (an accommodation with these can't be deleted). */
-    public const ACTIVE_STATUSES = [self::STATUS_PENDING, self::STATUS_APPROVED, self::STATUS_CHECKED_IN];
-
-    public const DECLINE_REASONS = [
-        'Dates no longer available',
-        'Accommodation under maintenance',
-        'Over the accommodation’s capacity',
-        'Payment not received',
-        'Other',
-    ];
-
-    public const SOURCE_ONLINE = 'online';
-    public const SOURCE_WALK_IN = 'walk_in';
-
     protected $table = 'reservations';
     protected $primaryKey = 'reservation_id';
-
     protected $fillable = [
         'user_id',
         'accommodation_id',
@@ -86,6 +55,39 @@ class Reservation extends Model
         'cancelled_at' => 'datetime',
     ];
 
+    public const STATUS_PENDING = 'pending';
+    public const STATUS_APPROVED = 'approved';
+    public const STATUS_CHECKED_IN = 'checked_in';
+    public const STATUS_CHECKED_OUT = 'checked_out';
+    public const STATUS_DECLINED = 'declined';
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public const STATUSES = [
+        self::STATUS_PENDING => 'Pending',
+        self::STATUS_APPROVED => 'Approved',
+        self::STATUS_CHECKED_IN => 'Checked in',
+        self::STATUS_CHECKED_OUT => 'Checked out',
+        self::STATUS_DECLINED => 'Declined',
+        self::STATUS_CANCELLED => 'Cancelled',
+    ];
+
+    // these block the villa for other bookings
+    public const BLOCKING_STATUSES = [self::STATUS_APPROVED, self::STATUS_CHECKED_IN];
+
+    // not finished yet
+    public const ACTIVE_STATUSES = [self::STATUS_PENDING, self::STATUS_APPROVED, self::STATUS_CHECKED_IN];
+
+    public const DECLINE_REASONS = [
+        'Dates no longer available',
+        'Accommodation under maintenance',
+        'Over the accommodation’s capacity',
+        'Payment not received',
+        'Other',
+    ];
+
+    public const SOURCE_ONLINE = 'online';
+    public const SOURCE_WALK_IN = 'walk_in';
+
     /* ---------- Relationships ---------- */
 
     public function user(): BelongsTo
@@ -125,7 +127,7 @@ class Reservation extends Model
         $query->whereIn('status', self::BLOCKING_STATUSES);
     }
 
-    /** Stays that share at least one night with [$checkIn, $checkOut). */
+    // Stays sharing a night with these dates (same-day checkout/checkin is ok)
     public function scopeOverlapping(Builder $query, $checkIn, $checkOut): void
     {
         $query->where('check_in_date', '<', Carbon::parse($checkOut)->startOfDay())
@@ -134,9 +136,7 @@ class Reservation extends Model
 
     /* ---------- Workflow ---------- */
 
-    /**
-     * The approved or checked-in stay this one would double-book, if any.
-     */
+    // The booking this one would clash with, or null
     public function conflictingReservation(): ?self
     {
         return self::query()
@@ -148,14 +148,14 @@ class Reservation extends Model
             ->first();
     }
 
-    /** Guests may cancel online while the stay is pending or approved and hasn't started. */
+    // pending/approved and before check-in day
     public function canBeCancelledByGuest(): bool
     {
         return in_array($this->status, [self::STATUS_PENDING, self::STATUS_APPROVED], true)
             && $this->check_in_date->isAfter(today());
     }
 
-    /** Still ahead of the guest: active and not yet checked out. */
+    // for the Upcoming list on My reservations
     public function isUpcoming(): bool
     {
         return in_array($this->status, self::ACTIVE_STATUSES, true)
@@ -175,7 +175,7 @@ class Reservation extends Model
         return 'RES-'.str_pad((string) $this->getKey(), 4, '0', STR_PAD_LEFT);
     }
 
-    /** The guest-facing number shown on the customer site and in emails: "CDL-000001". */
+    // guest-facing number, e.g. CDL-000001
     public function getReferenceAttribute(): string
     {
         return 'CDL-'.str_pad((string) $this->getKey(), 6, '0', STR_PAD_LEFT);
@@ -203,7 +203,7 @@ class Reservation extends Model
         return self::STATUSES[$this->status] ?? $this->status;
     }
 
-    /** "Dec 20 – 22" or "Dec 30 – Jan 2", plus the year when asked. */
+    // "Dec 20 – 22", pass true to add the year
     public function dateRange(bool $withYear = false): string
     {
         $in = $this->check_in_date;
@@ -214,7 +214,7 @@ class Reservation extends Model
     }
 
     /**
-     * The timeline shown in the reservation drawer.
+     * Timeline for the admin reservation drawer.
      *
      * @return array<int, array{text: string, when: string}>
      */

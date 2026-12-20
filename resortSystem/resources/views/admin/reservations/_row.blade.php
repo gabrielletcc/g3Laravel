@@ -1,3 +1,4 @@
+{{-- Reservation table row. --}}
 <tr @include('admin.partials.reservation-data') data-filter="{{ $reservation->status }}">
     <td class="ad-cell-key">{{ $reservation->code }}</td>
     <td>@include('admin.partials.guest-cell', ['name' => $reservation->guest_name, 'sub' => $reservation->guest_email ?? '—'])</td>

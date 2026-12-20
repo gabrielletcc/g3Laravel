@@ -1,3 +1,4 @@
+{{-- Reservation details + cancel. --}}
 @extends('customer.layouts.app')
 
 @section('title', 'Reservation CDL-' . str_pad($reservation->reservation_id, 6, '0', STR_PAD_LEFT))

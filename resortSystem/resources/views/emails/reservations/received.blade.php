@@ -1,3 +1,4 @@
+{{-- Booking received email. --}}
 @extends('emails.layout')
 
 @section('title', 'We’ve received your reservation')

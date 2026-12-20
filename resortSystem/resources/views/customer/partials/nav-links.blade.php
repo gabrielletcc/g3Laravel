@@ -1,3 +1,4 @@
+{{-- Menu links (header + footer). --}}
 @php
     $links = [
         'home' => ['Home', route('home')],

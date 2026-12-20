@@ -1,4 +1,4 @@
-{{-- Date + guests search. Needs js/customer/search.js on the page. --}}
+{{-- Dates + guests search. Needs search.js. --}}
 <form class="cl-search-card {{ $class ?? '' }}" action="{{ route('booking.villas') }}" method="GET">
     @include('customer.partials.booking-errors')
 

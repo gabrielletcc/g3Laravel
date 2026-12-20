@@ -8,11 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-/**
- * Guest sign-in on the customer site (/sign-in). The page itself is
- * customer.auth.sign-in. After signing in, the user's role decides where
- * they land: staff go to the admin dashboard, customers back to the site.
- */
+// Guest sign in/out (/sign-in). Staff who sign in here go to the admin dashboard.
 class CustomerLoginController extends Controller
 {
     public function store(LoginRequest $request): RedirectResponse

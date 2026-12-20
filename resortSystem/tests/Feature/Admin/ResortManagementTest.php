@@ -7,6 +7,7 @@ use App\Models\Amenity;
 use App\Models\Package;
 use App\Models\Reservation;
 
+// Accommodations, amenities and packages pages.
 class ResortManagementTest extends AdminTestCase
 {
     public function test_pages_load(): void

@@ -11,10 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
-/**
- * "My reservations" on the customer site: the signed-in guest's own
- * bookings, one booking's receipt, and cancelling an upcoming stay.
- */
+// My reservations: list, details, cancel. Guests only see their own.
 class ReservationController extends Controller
 {
     public function index(Request $request): View

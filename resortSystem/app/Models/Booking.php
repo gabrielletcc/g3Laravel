@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+// Old copy of Payment.php, not used. Safe to delete.
 class Payment extends Model
 {
     protected $table = 'payments';

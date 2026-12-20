@@ -1,3 +1,4 @@
+{{-- Booking done page. --}}
 @extends('customer.layouts.app')
 
 @section('title', 'Reservation Received')

@@ -1,3 +1,4 @@
+{{-- Guest site header. --}}
 <header class="cl-header">
     <a href="{{ route('home') }}" class="cl-brand" aria-label="Casa de Luna home">
         @include('customer.partials.logo')

@@ -4,13 +4,14 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Validation\Rule;
 
+// Add/edit package form. Inclusions come in as an array of tags.
 class PackageRequest extends AdminFormRequest
 {
     protected function prepareForValidation(): void
     {
         parent::prepareForValidation();
 
-        // Tags arrive as inclusions[]; drop blanks and duplicates.
+        // remove empty and duplicate tags
         $inclusions = collect((array) $this->input('inclusions', []))
             ->map(fn ($item) => trim((string) $item))
             ->filter()
@@ -52,7 +53,7 @@ class PackageRequest extends AdminFormRequest
         ];
     }
 
-    /** Stored one per line, the way the customer pages read it. */
+    // Saved one per line
     public function inclusionsText(): string
     {
         return implode("\n", $this->validated('inclusions'));

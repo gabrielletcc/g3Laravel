@@ -1,10 +1,6 @@
 {{--
-    Shared "Are you sure?" dialog. Any form with data-confirm="<question>" shows it
-    before sending (see public/js/customer/confirm.js). Optional attributes:
-      data-confirm-text   a sentence under the question
-      data-confirm-ok     label of the confirm button (default "Confirm")
-      data-confirm-cancel label of the cancel button (default "Go back")
-      data-confirm-danger present = red confirm button
+    "Are you sure?" dialog. Add data-confirm="Question?" to a form.
+    Optional: data-confirm-text, data-confirm-ok, data-confirm-cancel, data-confirm-danger
 --}}
 <dialog class="cl-dialog cl-dialog--sm cl-confirm" id="cl-confirm" aria-labelledby="cl-confirm-title" aria-describedby="cl-confirm-text">
     <div class="cl-dialog-inner">

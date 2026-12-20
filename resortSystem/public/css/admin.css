@@ -1,7 +1,4 @@
-/* =====================================================================
-   Casa de Luna · Admin
-   Palette: #1B1917 ink · #6F482C brown · #90BBBF teal · #C1AD8E tan · #9C826A taupe
-   ===================================================================== */
+/* Admin styles. Classes start with ad-. */
 :root {
     --ad-ink: #1B1917;
     --ad-brown: #6F482C;
@@ -37,7 +34,7 @@
     -webkit-font-smoothing: antialiased;
 }
 
-/* :where() keeps this reset at zero specificity so .ad-btn-dark etc. can set their own colors. */
+/* :where() keeps this low priority */
 :where(.ad-body) :where(button, input, select, textarea) { font: inherit; color: inherit; }
 
 .ad-sr {
@@ -837,6 +834,18 @@ tr.is-selected [data-crud-edit] { border-color: var(--ad-ink); }
 }
 .ad-total-line strong { font-family: var(--ad-serif); font-size: 24px; color: var(--ad-ink); }
 
+/* Walk-in amenities picker */
+.ad-addons { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+.ad-addons legend { padding: 0; margin-bottom: 6px; }
+.ad-addon {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 8px 0;
+    font-size: 13.5px;
+    border-bottom: 1px solid var(--ad-soft);
+}
+.ad-addon small { display: block; font-size: 12px; }
+.ad-addon input { width: 72px; text-align: center; }
+
 /* Temp password */
 .ad-temp-row { display: flex; gap: 10px; }
 .ad-temp {
@@ -1009,7 +1018,7 @@ tr.is-selected [data-crud-edit] { border-color: var(--ad-ink); }
 @media (max-width: 900px) {
     .ad-shell { grid-template-columns: 1fr; padding: 0; }
 
-    /* Sidebar becomes a sticky top bar; the menu opens below it. */
+    /* sidebar becomes a top bar */
     .ad-sidebar {
         position: sticky; top: 0; z-index: 40;
         height: auto; max-height: 100vh;

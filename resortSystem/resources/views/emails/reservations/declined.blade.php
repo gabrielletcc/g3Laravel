@@ -1,3 +1,4 @@
+{{-- Booking declined email. --}}
 @extends('emails.layout')
 
 @section('title', 'About your reservation')

@@ -12,6 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
+// All users. role = admin, employee or customer.
 #[Fillable(['name', 'username', 'email', 'role', 'password', 'must_change_password', 'google_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -29,7 +30,7 @@ class User extends Authenticatable
         self::ROLE_CUSTOMER => 'Customer',
     ];
 
-    /** Roles that may sign in to the admin side. */
+    // can use the admin side
     public const STAFF_ROLES = [self::ROLE_ADMIN, self::ROLE_EMPLOYEE];
 
     protected $primaryKey = 'user_id';
@@ -108,9 +109,7 @@ class User extends Authenticatable
         return Str::before($this->name, ' ');
     }
 
-    /**
-     * A readable one-time password, e.g. "luna-7Kq2-mx". Only its hash is stored.
-     */
+    // Temp password like "luna-7Kq2-mx" (no look-alike chars like l/1/O/0)
     public static function generateTemporaryPassword(): string
     {
         $alphabet = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';

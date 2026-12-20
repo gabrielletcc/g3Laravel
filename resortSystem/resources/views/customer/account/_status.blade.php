@@ -1,4 +1,4 @@
-{{-- Guest-facing wording for a reservation's status. $reservation --}}
+{{-- Status label in guest wording. Pass 'small' => true for the list. --}}
 @php
     $guestLabels = [
         'pending' => 'Awaiting confirmation',

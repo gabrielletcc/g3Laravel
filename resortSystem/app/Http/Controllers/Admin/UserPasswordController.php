@@ -11,10 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
-/**
- * "Reset password" on the Users page: the old password stops working at
- * once, and a temporary one is shown to the admin a single time.
- */
+// "Reset password" on the Users page. Gives a new temp password, shown once.
 class UserPasswordController extends Controller
 {
     use RespondsToAdminRequests;

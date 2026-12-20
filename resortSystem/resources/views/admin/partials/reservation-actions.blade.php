@@ -1,6 +1,5 @@
 {{--
-    Row buttons for a reservation. admin.js renders the same markup
-    (actionsHtml) after a status change, so keep the two in step.
+    Reservation row buttons. Keep in sync with actionsHtml() in admin.js.
     $mode: full | view | approval | arrival
 --}}
 @php($mode = $mode ?? 'full')

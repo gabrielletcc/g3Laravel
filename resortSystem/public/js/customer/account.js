@@ -1,8 +1,4 @@
-/*
- * "My reservations": buttons with data-open-dialog="<id>" open that <dialog>.
- * Closing (×, Escape, backdrop, data-dialog-close) is handled by policies.js.
- * The confirm button shows it's working so the form isn't sent twice.
- */
+// Reservation details page: opens the cancel dialog.
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-open-dialog]').forEach(function (btn) {
         var dialog = document.getElementById(btn.dataset.openDialog);

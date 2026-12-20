@@ -1,3 +1,4 @@
+// Date + guests search card.
 document.addEventListener('DOMContentLoaded', function () {
 
     /* ---------- Date range ---------- */
@@ -57,8 +58,7 @@ document.addEventListener('DOMContentLoaded', function () {
             plural(adults, 'Adult', 'Adults') + ', ' +
             plural(children, 'Child', 'Children');
 
-        // Disable +/- buttons at their limits.
-        // Each room needs at least one adult, so adults can't go below rooms.
+        // disable +/- at limits (at least 1 adult per room)
         counters.forEach(function (counter) {
             var input = counter.querySelector('input');
             var value = Number(input.value);

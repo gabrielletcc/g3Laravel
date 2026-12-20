@@ -1,4 +1,4 @@
-{{-- The stay at a glance: villa, dates, guests, total. $reservation, $reference --}}
+{{-- Stay summary box. $reservation, $reference --}}
 @php
     $guests = (int) $reservation->adults + (int) $reservation->children;
     $nights = $reservation->nights;

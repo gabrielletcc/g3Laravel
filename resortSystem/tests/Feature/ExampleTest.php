@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// Home page loads.
 class ExampleTest extends TestCase
 {
     use RefreshDatabase;

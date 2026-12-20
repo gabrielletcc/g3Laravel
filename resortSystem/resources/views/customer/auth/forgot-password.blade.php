@@ -1,3 +1,4 @@
+{{-- Forgot password. --}}
 @extends('customer.layouts.app')
 
 @section('title', 'Forgot Password')

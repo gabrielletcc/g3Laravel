@@ -3,6 +3,7 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
 
+// Vite config. Only builds resources/css and resources/js, not public/.
 export default defineConfig({
     plugins: [
         laravel({

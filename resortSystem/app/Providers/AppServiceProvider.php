@@ -10,24 +10,18 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
+// App setup on boot.
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         View::composer('admin.partials.sidebar', AdminSidebarComposer::class);
 
-        // The password reset email uses the same Casa de Luna layout as the reservation emails.
+        // use our own email template for password resets
         ResetPassword::toMailUsing(function (User $user, string $token) {
             $broker = config('auth.defaults.passwords');
 

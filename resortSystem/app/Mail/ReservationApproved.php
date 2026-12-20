@@ -2,7 +2,7 @@
 
 namespace App\Mail;
 
-/** Sent when staff approve a pending reservation. */
+// Sent when staff approve a booking.
 class ReservationApproved extends ReservationMail
 {
     protected function subjectLine(): string

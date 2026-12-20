@@ -4,17 +4,15 @@ namespace App\Services;
 
 use App\Exceptions\ReservationConflictException;
 use App\Models\Accommodation;
+use App\Models\Amenity;
 use App\Models\Reservation;
+use App\Models\ReservationExperience;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Every status change a staff member can make on a reservation, in one place.
- * Each step checks the current status, updates the row, keeps the
- * accommodation's availability in step and writes an Activity log line.
- */
+// All reservation status changes. Handles villa status, logs and emails.
 class ReservationWorkflow
 {
     public function __construct(
@@ -31,7 +29,7 @@ class ReservationWorkflow
         $this->ensureStatus($reservation, Reservation::STATUS_PENDING, 'approved');
 
         $reservation = DB::transaction(function () use ($reservation, $note) {
-            // Lock the accommodation row so two staff can't approve overlapping stays at once.
+            // lock the villa so two approvals can't overlap
             Accommodation::whereKey($reservation->accommodation_id)->lockForUpdate()->first();
 
             if ($conflict = $reservation->conflictingReservation()) {
@@ -49,13 +47,13 @@ class ReservationWorkflow
             return $reservation;
         });
 
-        // Sent once the approval is saved, so a rolled-back approval never emails anyone.
+        // email only after it's saved
         $this->mailer->approved($reservation);
 
         return $reservation;
     }
 
-    /** Undo for the toast right after approving: back to Pending. */
+    // Undo button after approving
     public function undoApproval(Reservation $reservation): Reservation
     {
         $this->ensureStatus($reservation, Reservation::STATUS_APPROVED, 'moved back to pending');
@@ -101,7 +99,7 @@ class ReservationWorkflow
     }
 
     /**
-     * @param  string  $accommodationStatus  available | maintenance, chosen by housekeeping
+     * @param  string  $accommodationStatus  what the villa becomes after: available or maintenance
      */
     public function checkOut(Reservation $reservation, string $accommodationStatus): Reservation
     {
@@ -119,9 +117,9 @@ class ReservationWorkflow
     }
 
     /**
-     * A booking made at the front desk. Saved as Approved straight away.
+     * Front desk booking, saved as approved. Add-ons are included in the total.
      *
-     * @param  array{guest_name: string, user_id?: int|null, accommodation_id: int, check_in_date: string, check_out_date: string}  $data
+     * @param  array{guest_name: string, user_id?: int|null, accommodation_id: int, check_in_date: string, check_out_date: string, amenities?: array<int, int|null>|null}  $data
      */
     public function createWalkIn(array $data): Reservation
     {
@@ -141,7 +139,26 @@ class ReservationWorkflow
             $customer = isset($data['user_id']) ? User::customers()->find($data['user_id']) : null;
             $name = $customer?->name ?? $data['guest_name'];
             $nights = Carbon::parse($data['check_in_date'])->diffInDays(Carbon::parse($data['check_out_date']));
-            $total = $nights * (float) $accommodation->price_per_night;
+            $villaTotal = $nights * (float) $accommodation->price_per_night;
+
+            // Add-ons the guest asked for at the desk. Prices are copied now, same as online bookings.
+            $quantities = collect($data['amenities'] ?? [])->map(fn ($qty) => (int) $qty)->filter(fn ($qty) => $qty > 0);
+            $amenities = Amenity::whereIn('amenity_id', $quantities->keys())->get()->keyBy('amenity_id');
+
+            if ($amenities->count() !== $quantities->count()) {
+                throw ValidationException::withMessages([
+                    'amenities' => 'One of the amenities picked no longer exists. Reopen the form and try again.',
+                ]);
+            }
+
+            $addOns = $quantities->map(fn (int $qty, $id) => [
+                'amenity_id' => (int) $id,
+                'quantity' => $qty,
+                'unit_price' => (float) $amenities[$id]->price_per_use,
+                'subtotal' => $qty * (float) $amenities[$id]->price_per_use,
+            ])->values();
+
+            $total = $villaTotal + $addOns->sum('subtotal');
 
             $reservation = Reservation::create([
                 'user_id' => $customer?->getKey(),
@@ -151,24 +168,28 @@ class ReservationWorkflow
                 'first_name' => str($name)->before(' ')->toString(),
                 'last_name' => str($name)->contains(' ') ? str($name)->after(' ')->toString() : null,
                 'email' => $customer?->email,
-                'villa_total' => $total,
+                'villa_total' => $villaTotal,
                 'total_price' => $total,
                 'status' => Reservation::STATUS_APPROVED,
                 'source' => Reservation::SOURCE_WALK_IN,
                 'approved_at' => now(),
             ]);
 
-            $this->logger->record("Added walk-in reservation {$reservation->code} for {$name} ({$accommodation->accommodation_name})");
+            foreach ($addOns as $addOn) {
+                ReservationExperience::create(['reservation_id' => $reservation->getKey()] + $addOn);
+            }
+
+            $extras = $addOns->isEmpty() ? '' : ' with '.$addOns
+                ->map(fn ($addOn) => "{$addOn['quantity']}× {$amenities[$addOn['amenity_id']]->amenity_name}")
+                ->implode(', ');
+
+            $this->logger->record("Added walk-in reservation {$reservation->code} for {$name} ({$accommodation->accommodation_name}){$extras}");
 
             return $reservation;
         });
     }
 
-    /**
-     * The guest cancels their own stay from "My reservations". The policy has
-     * already checked ownership; the status is re-checked under a row lock so
-     * a staff check-in at the same moment can't be overridden.
-     */
+    // Guest cancels from My reservations. Status is rechecked with a row lock.
     public function cancelByGuest(Reservation $reservation): Reservation
     {
         return DB::transaction(function () use ($reservation) {

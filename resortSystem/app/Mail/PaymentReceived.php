@@ -8,6 +8,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
+// Payment receipt, sent from the Xendit webhook.
 class PaymentReceived extends Mailable
 {
     public function __construct(public Reservation $reservation, public Payment $payment)

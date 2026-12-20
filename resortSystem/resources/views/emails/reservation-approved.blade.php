@@ -1,3 +1,4 @@
+{{-- Not used. See emails/reservations/approved. --}}
 @extends('emails.layout')
 
 @section('preheader', 'Your reservation ' . $reservation->reference . ' is confirmed.')

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\ActivityLogger;
 use Illuminate\Support\Facades\Hash;
 
+// Users page and Logs page.
 class UserAndLogManagementTest extends AdminTestCase
 {
     public function test_admin_creates_a_user_with_a_one_time_password(): void

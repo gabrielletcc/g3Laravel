@@ -5,10 +5,7 @@ namespace App\Http\Requests\Auth;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
-/**
- * Choosing a new password: after a temporary password, or from a reset link
- * (which also sends token + email).
- */
+// New password form (temp password change and reset link).
 class NewPasswordRequest extends FormRequest
 {
     public function authorize(): bool

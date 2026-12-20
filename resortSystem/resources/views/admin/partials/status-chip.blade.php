@@ -1,3 +1,4 @@
+{{-- Status label. $status --}}
 @php
     $labels = [
         'pending' => 'Pending',

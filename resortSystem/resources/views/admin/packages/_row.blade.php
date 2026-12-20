@@ -1,3 +1,4 @@
+{{-- Package table row. --}}
 <tr data-item="{{ json_encode($package->only(['package_id', 'package_name', 'description', 'price']) + ['inclusions' => $package->inclusions_list]) }}"
     data-name="{{ $package->package_name }}"
     data-update-url="{{ route('admin.packages.update', $package) }}"

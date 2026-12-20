@@ -1,4 +1,4 @@
-{{-- $me and $tonight come from App\View\Composers\AdminSidebarComposer. --}}
+{{-- Admin sidebar. $me and $tonight come from AdminSidebarComposer. --}}
 @php
     $nav = [
         'Overview' => [
@@ -29,7 +29,7 @@
         <span class="ad-stars" aria-hidden="true"></span>
         <a href="{{ route('admin.dashboard') }}" class="ad-brand-name">Casa de Luna</a>
         <span class="ad-role-badge">{{ $me->role_label }}</span>
-        {{-- Phones and small tablets: the sidebar collapses into a top bar with this toggle. --}}
+        {{-- On phones and small tablets the sidebar becomes a top bar, this is its menu button. --}}
         <button type="button" class="ad-menu-btn" aria-expanded="false" aria-controls="ad-sidebar-body" data-menu-toggle>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
             <span data-menu-label>Menu</span>

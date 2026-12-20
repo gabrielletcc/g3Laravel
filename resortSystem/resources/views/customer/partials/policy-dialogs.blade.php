@@ -1,8 +1,6 @@
 {{--
-    Policy pop-ups, opened by any link with data-policy="booking-terms|cancellation|privacy"
-    (see js/customer/policies.js). The wording below is DRAFT copy written to fit the
-    booking flow; have the resort review it before going live.
-    $agreeField: name of the checkbox the "I agree" button ticks (optional).
+    Terms / cancellation / privacy popups. Text is still a DRAFT.
+    $agreeField = checkbox the "I agree" button ticks.
 --}}
 @php($agreeField = $agreeField ?? null)
 

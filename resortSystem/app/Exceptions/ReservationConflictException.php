@@ -8,10 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
-/**
- * Thrown when approving a reservation would double-book its accommodation.
- * Answers 409 with the details the "Can’t approve" dialog shows.
- */
+// Thrown when approving would double-book a villa. Returns 409 for fetch calls.
 class ReservationConflictException extends Exception
 {
     public function __construct(public Reservation $reservation, public Reservation $conflict)

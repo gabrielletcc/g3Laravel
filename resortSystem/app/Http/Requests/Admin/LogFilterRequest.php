@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+// Logs page filters. Use filters() for Log::filter().
 class LogFilterRequest extends AdminFormRequest
 {
     /**

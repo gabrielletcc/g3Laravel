@@ -1,3 +1,4 @@
+{{-- Email buttons for the payment email. --}}
 <table role="presentation" cellpadding="0" cellspacing="0">
     <tr>
         @if (! empty($reservation->user_id))

@@ -3,8 +3,10 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Accommodation;
+use App\Models\Amenity;
 use App\Models\Reservation;
 
+// Reservation status changes, double booking and walk-ins.
 class ReservationWorkflowTest extends AdminTestCase
 {
     public function test_pages_list_reservations(): void
@@ -118,6 +120,41 @@ class ReservationWorkflowTest extends AdminTestCase
         $this->assertDatabaseHas('reservations', [
             'first_name' => 'Carla', 'last_name' => 'Ramos', 'source' => 'walk_in', 'total_price' => 17000,
         ]);
+    }
+
+    public function test_walk_in_can_add_amenities_to_the_total(): void
+    {
+        $villa = $this->accommodation(['price_per_night' => 8500]);
+        $spa = Amenity::create(['amenity_name' => 'Spa session', 'description' => 'Massage', 'price_per_use' => 2500]);
+        $tour = Amenity::create(['amenity_name' => 'Island tour', 'description' => 'Boat', 'price_per_use' => 1000]);
+
+        $this->get(route('admin.reservations'))->assertOk()->assertSee('Spa session');
+
+        $this->postJson(route('admin.reservations.store'), [
+            'guest_name' => 'Carla Ramos',
+            'check_in_date' => today()->toDateString(),
+            'check_out_date' => today()->addDays(2)->toDateString(),
+            'accommodation_id' => $villa->getKey(),
+            'amenities' => [$spa->getKey() => 2, $tour->getKey() => 0],
+        ])->assertCreated()
+            ->assertJsonPath('reservation.total', 22000)
+            ->assertJsonPath('reservation.amenities.0.name', 'Spa session')
+            ->assertJsonCount(1, 'reservation.amenities');
+
+        $reservation = Reservation::where('first_name', 'Carla')->firstOrFail();
+        $this->assertEquals(17000, $reservation->villa_total);
+        $this->assertDatabaseHas('reservation_experiences', [
+            'reservation_id' => $reservation->getKey(), 'amenity_id' => $spa->getKey(), 'quantity' => 2, 'subtotal' => 5000,
+        ]);
+        $this->assertDatabaseMissing('reservation_experiences', ['amenity_id' => $tour->getKey()]);
+
+        $this->postJson(route('admin.reservations.store'), [
+            'guest_name' => 'Ben Cruz',
+            'check_in_date' => today()->addDays(5)->toDateString(),
+            'check_out_date' => today()->addDays(6)->toDateString(),
+            'accommodation_id' => $villa->getKey(),
+            'amenities' => [99999 => 1],
+        ])->assertJsonValidationErrors('amenities');
     }
 
     public function test_walk_in_refuses_taken_dates_and_bad_input(): void

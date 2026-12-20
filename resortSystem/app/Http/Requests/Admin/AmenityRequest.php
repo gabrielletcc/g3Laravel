@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Validation\Rule;
 
+// Add/edit amenity form.
 class AmenityRequest extends AdminFormRequest
 {
     /**

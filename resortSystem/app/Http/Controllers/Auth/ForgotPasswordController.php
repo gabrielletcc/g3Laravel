@@ -9,11 +9,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 
-/**
- * "Forgot password?" — emails a reset link (it works for 60 minutes, see
- * config/auth.php). The answer is the same whether or not the account
- * exists, so nobody can test which usernames or emails are registered.
- */
+// Sends the reset link (valid 60 min).
+// Same message whether the account exists or not.
 class ForgotPasswordController extends Controller
 {
     public const MESSAGE = 'If an account matches, a link is on its way. It works for 60 minutes.';

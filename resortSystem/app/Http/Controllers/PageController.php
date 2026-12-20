@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Accommodation;
 use App\Models\Amenity;
 
+// Static-ish guest pages: home, villas, experiences.
 class PageController extends Controller
 {
     public function home()

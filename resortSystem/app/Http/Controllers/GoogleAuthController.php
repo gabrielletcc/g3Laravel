@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
+// Google sign in (Socialite). Customers only, links or creates the account.
 class GoogleAuthController extends Controller
 {
     public function redirect()
@@ -52,6 +53,7 @@ class GoogleAuthController extends Controller
         return redirect()->intended('/');
     }
 
+    // username from the email, adds a number if taken
     private function makeUsername(string $email): string
     {
         $base = Str::slug(Str::before($email, '@'), '');

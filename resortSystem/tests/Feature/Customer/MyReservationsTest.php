@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// My reservations page and booking while signed in.
 class MyReservationsTest extends TestCase
 {
     use RefreshDatabase;

@@ -1,3 +1,4 @@
+{{-- Villas page. --}}
 @extends('customer.layouts.app')
 
 @section('title', 'Villas')

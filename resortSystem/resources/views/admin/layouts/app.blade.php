@@ -1,3 +1,4 @@
+{{-- Admin layout. Sections: title, content, dialogs. --}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

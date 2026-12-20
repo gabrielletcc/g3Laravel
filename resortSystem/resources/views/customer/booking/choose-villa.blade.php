@@ -1,3 +1,4 @@
+{{-- Booking step 2: choose a villa. --}}
 @extends('customer.layouts.app')
 
 @section('title', 'Choose Your Villa')

@@ -1,3 +1,4 @@
+// Booking step 3: package/add-on picker and live totals.
 document.addEventListener('DOMContentLoaded', function () {
     var form = document.getElementById('experiences-form');
     var packageInput = document.getElementById('package_id');

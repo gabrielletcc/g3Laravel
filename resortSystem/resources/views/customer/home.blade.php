@@ -1,3 +1,4 @@
+{{-- Home page. --}}
 @extends('customer.layouts.app')
 
 @section('body-class', 'cl-page-home')

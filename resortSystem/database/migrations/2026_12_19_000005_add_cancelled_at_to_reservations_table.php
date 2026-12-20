@@ -4,10 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Guests can cancel their own upcoming stays from "My reservations".
- * Record when, so the admin drawer's history can show it.
- */
+// cancelled_at for guest cancellations.
 return new class extends Migration
 {
     public function up(): void

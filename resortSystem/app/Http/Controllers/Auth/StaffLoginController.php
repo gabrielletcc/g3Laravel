@@ -10,9 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
-/**
- * Staff portal sign-in for admins and employees (/admin/login).
- */
+// Staff login/logout (/admin/login). Customers can't log in here.
 class StaffLoginController extends Controller
 {
     public function __construct(private ActivityLogger $logger)

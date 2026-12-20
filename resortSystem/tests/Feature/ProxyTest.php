@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// Assets use https behind a proxy (Render, ngrok).
 class ProxyTest extends TestCase
 {
     use RefreshDatabase;

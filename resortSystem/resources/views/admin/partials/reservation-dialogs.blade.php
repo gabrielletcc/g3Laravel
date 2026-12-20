@@ -1,4 +1,4 @@
-{{-- Approve / Decline / Check in / Check out / View / Walk-in. Filled in by admin.js. --}}
+{{-- Reservation dialogs + walk-in form. Filled in by admin.js. --}}
 
 {{-- Approve --}}
 <dialog class="ad-modal" id="dlg-approve" aria-labelledby="dlg-approve-title">
@@ -129,6 +129,7 @@
         <dl class="ad-summary ad-summary-stack">
             <div><dt>Accommodation</dt><dd data-fill="accommodationCap"></dd></div>
             <div><dt>Dates</dt><dd data-fill="datesRate"></dd></div>
+            <div><dt>Amenities</dt><dd data-fill="amenityList"></dd></div>
             <div><dt>Total price</dt><dd class="ad-strong" data-fill="total"></dd></div>
             <div><dt>Contact</dt><dd data-fill="email"></dd></div>
         </dl>
@@ -177,6 +178,23 @@
             <span class="ad-hint">Only accommodations free for these dates are listed.</span>
             <span class="ad-error" data-error="accommodation_id"></span>
         </label>
+        @if (! empty($amenities) && count($amenities))
+            <fieldset class="ad-field ad-addons">
+                <legend class="ad-label">Amenities <span class="ad-muted">(optional)</span></legend>
+                @foreach ($amenities as $amenity)
+                    <label class="ad-addon">
+                        <span>
+                            {{ $amenity->amenity_name }}
+                            <small class="ad-muted">₱{{ number_format($amenity->price_per_use) }} / {{ $amenity->unit_label ?: 'use' }}</small>
+                        </span>
+                        <input type="number" name="amenities[{{ $amenity->amenity_id }}]" value="0" min="0" max="50" step="1" inputmode="numeric"
+                               data-walkin-amenity data-id="{{ $amenity->amenity_id }}" data-name="{{ $amenity->amenity_name }}" data-price="{{ (float) $amenity->price_per_use }}"
+                               aria-label="Quantity of {{ $amenity->amenity_name }}">
+                    </label>
+                @endforeach
+                <span class="ad-error" data-error="amenities"></span>
+            </fieldset>
+        @endif
         <div class="ad-total-line">
             <span data-walkin-calc>—</span>
             <strong data-walkin-total>₱0</strong>

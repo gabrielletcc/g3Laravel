@@ -10,10 +10,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Sign in with a username or an email. Used by both the staff login and the
- * guest sign-in; the staff login passes $staffOnly = true.
- */
+// Login with username or email. Used by staff and guest login.
+// Locks out after 5 failed tries.
 class LoginRequest extends FormRequest
 {
     private const MAX_ATTEMPTS = 5;

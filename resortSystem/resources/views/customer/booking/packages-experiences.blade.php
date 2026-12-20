@@ -1,3 +1,4 @@
+{{-- Booking step 3: package and add-ons. --}}
 @extends('customer.layouts.app')
 
 @section('title', 'Packages & Experiences')

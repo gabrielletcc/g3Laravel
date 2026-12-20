@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\AvailabilityRequest;
 use App\Http\Requests\Admin\WalkInReservationRequest;
 use App\Http\Resources\ReservationResource;
 use App\Models\Accommodation;
+use App\Models\Amenity;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Services\ReservationWorkflow;
@@ -15,10 +16,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
-/**
- * Reservations list and walk-in bookings. Status changes (approve, decline,
- * check in, check out) live in ReservationStatusController.
- */
+// Admin > Reservations list and walk-in bookings.
+// Status buttons are in ReservationStatusController.
 class ReservationController extends Controller
 {
     use RespondsToAdminRequests;
@@ -29,7 +28,8 @@ class ReservationController extends Controller
 
     public function index(): View
     {
-        $reservations = Reservation::with(['accommodation', 'user'])
+        $reservations = Reservation::with(['accommodation', 'user', 'experiences.amenity'])
+            // pending, checked in, approved, then the rest
             ->orderByRaw("CASE status WHEN 'pending' THEN 0 WHEN 'checked_in' THEN 1 WHEN 'approved' THEN 2 ELSE 3 END")
             ->orderBy('check_in_date')
             ->get();
@@ -38,14 +38,15 @@ class ReservationController extends Controller
             'reservations' => $reservations,
             'counts' => $reservations->countBy('status'),
             'customers' => User::customers()->orderBy('name')->get(['user_id', 'name', 'email']),
+            'amenities' => Amenity::orderBy('amenity_name')->get(['amenity_id', 'amenity_name', 'price_per_use', 'unit_label']),
             'today' => today()->toDateString(),
         ]);
     }
 
-    /** "+ Walk-in reservation": saved as Approved. */
+    // Walk-in booking, saved as approved
     public function store(WalkInReservationRequest $request): JsonResponse|RedirectResponse
     {
-        $reservation = $this->workflow->createWalkIn($request->validated())->load(['accommodation', 'user']);
+        $reservation = $this->workflow->createWalkIn($request->validated())->load(['accommodation', 'user', 'experiences.amenity']);
 
         return $this->respond($request, "{$reservation->code} saved for {$reservation->guest_name}", [
             'reservation' => (new ReservationResource($reservation))->resolve($request),
@@ -53,7 +54,7 @@ class ReservationController extends Controller
         ], 201);
     }
 
-    /** Accommodations free for the walk-in form's dates. */
+    // Free villas for the walk-in form's dates
     public function availability(AvailabilityRequest $request): JsonResponse
     {
         $free = Accommodation::freeBetween($request->validated('check_in_date'), $request->validated('check_out_date'))

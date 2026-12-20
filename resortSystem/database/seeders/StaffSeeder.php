@@ -5,11 +5,8 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
-/**
- * Staff accounts to sign in to /admin/login. Passwords come from .env
- * (ADMIN_SEED_PASSWORD) and default to "password" for local use only:
- * change them from the Users page, and never seed defaults in production.
- */
+// Default staff logins: admin / frontdesk01.
+// Password from ADMIN_SEED_PASSWORD in .env (defaults to "password", local only).
 class StaffSeeder extends Seeder
 {
     public function run(): void

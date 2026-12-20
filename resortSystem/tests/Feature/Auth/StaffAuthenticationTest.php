@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+// Staff login and admin page access.
 class StaffAuthenticationTest extends TestCase
 {
     use RefreshDatabase;

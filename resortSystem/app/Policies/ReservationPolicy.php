@@ -6,11 +6,7 @@ use App\Models\Reservation;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
-/**
- * Customer-side rules: a guest only ever sees and cancels their own
- * reservations. Someone else's reservation answers 404, so its ID
- * can't be used to tell whether it exists.
- */
+// Guests can only view/cancel their own reservations (404 otherwise).
 class ReservationPolicy
 {
     public function view(User $user, Reservation $reservation): Response

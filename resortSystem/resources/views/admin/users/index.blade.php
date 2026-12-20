@@ -1,3 +1,4 @@
+{{-- Admin > Users. --}}
 @extends('admin.layouts.app')
 
 @section('title', 'Users')

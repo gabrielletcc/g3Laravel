@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
+// Xendit payments: start() -> Xendit page -> complete() return page.
+// Only webhook() marks a payment as paid.
 class PaymentController extends Controller
 {
     public function start($id)
@@ -89,7 +91,7 @@ class PaymentController extends Controller
 
     public function webhook(Request $request)
     {
-        // Verify the request really came from Xendit
+        // check it's really from Xendit
         if (! hash_equals(
             (string) config('services.xendit.webhook_token'),
             (string) $request->header('x-callback-token')
@@ -109,7 +111,7 @@ class PaymentController extends Controller
             if ($payment->status !== 'paid') {
                 $payment->update(['status' => 'paid', 'paid_at' => now()]);
 
-                // Send the receipt once. A mail failure must never fail the webhook.
+                // send receipt once, mail errors shouldn't fail the webhook
                 try {
                     $reservation = Reservation::find($payment->reservation_id);
                     if ($reservation && $reservation->guest_email) {

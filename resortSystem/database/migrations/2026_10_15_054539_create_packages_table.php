@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Packages table. Inclusions are one per line.
 return new class extends Migration
 {
     public function up(): void

@@ -1,3 +1,4 @@
+{{-- Admin > Packages. --}}
 @extends('admin.layouts.app')
 
 @section('title', 'Packages')

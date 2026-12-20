@@ -1,4 +1,4 @@
-{{-- A dark call-to-action button. $url, $label --}}
+{{-- Email button. $url, $label --}}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 4px;">
     <tr>
         <td style="background:#1B1917;">

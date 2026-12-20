@@ -9,10 +9,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
-/**
- * Guest registration (/create-account). New accounts are always customers;
- * staff accounts are created by an admin from the Users page.
- */
+// Guest sign up (/create-account). Always creates a customer.
 class RegisterController extends Controller
 {
     public function store(RegisterRequest $request): RedirectResponse

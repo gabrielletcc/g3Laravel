@@ -1,3 +1,4 @@
+{{-- Page after paying on Xendit. Reloads a few times until the webhook marks it paid. --}}
 @extends('customer.layouts.app')
 
 @section('title', $isPaid ? 'Payment received' : 'Confirming payment')

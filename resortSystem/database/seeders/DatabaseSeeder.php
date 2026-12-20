@@ -4,11 +4,9 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 
+// php artisan db:seed
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * php artisan db:seed
-     */
     public function run(): void
     {
         $this->call([

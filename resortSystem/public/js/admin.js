@@ -1,10 +1,5 @@
-/* =====================================================================
-   Casa de Luna · Admin
-   Buttons send their change to the server with fetch() (JSON). The server
-   validates and saves it, then answers with the updated data or row HTML,
-   and the page updates in place with a toast. Validation errors (422) are
-   shown under each field.
-   ===================================================================== */
+/* Admin side JS (all admin pages).
+   Buttons save with fetch() and update the page without reloading. */
 (function () {
     'use strict';
 
@@ -15,7 +10,7 @@
     const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
     /* ---------------------------------------------------------------
-       Server calls
+       Server calls (api() adds CSRF + JSON headers)
        --------------------------------------------------------------- */
     const csrf = () => $('meta[name="csrf-token"]')?.content || '';
 
@@ -51,7 +46,7 @@
         }
     }
 
-    /** Show a failed response: field errors under the fields, anything else as a toast. */
+    // 422 errors go under the fields, anything else is a toast
     function handleFailure(res, form = null) {
         if (res.status === 422 && res.body.errors) {
             const errors = {};
@@ -70,7 +65,7 @@
         }
     }
 
-    /** Disable a button (or form's submit) while a request runs. */
+    // disable the button while saving
     async function busy(el, work) {
         const target = el?.tagName === 'FORM' ? $('[type="submit"]', el) : el;
         target?.classList.add('is-busy');
@@ -92,7 +87,7 @@
     function htmlToRow(html) {
         const tpl = document.createElement('template');
         tpl.innerHTML = html.trim();
-        // <tr> must be parsed inside a table.
+        // <tr> has to be parsed inside a table
         if (!tpl.content.firstElementChild) {
             const t = document.createElement('table');
             t.innerHTML = `<tbody>${html}</tbody>`;
@@ -115,7 +110,7 @@
     document.addEventListener('click', (e) => {
         const closer = e.target.closest('[data-close]');
         if (closer) closeDialog(closer.closest('dialog'));
-        // A click that lands on the <dialog> itself is a click on its backdrop.
+        // backdrop click = click on the <dialog> itself
         if (e.target.tagName === 'DIALOG') closeDialog(e.target);
     });
 
@@ -129,9 +124,7 @@
     }
 
     /* ---------------------------------------------------------------
-       Confirm: askConfirm({ title, text, ok, danger }) resolves true on
-       "Confirm", false on Cancel / Escape / backdrop. Opens on top of any
-       dialog that is already open (e.g. the Add/Edit form).
+       Confirm popup: if (await askConfirm({ title, text, ok, danger })) { ... }
        --------------------------------------------------------------- */
     function askConfirm({ title, text = '', ok = 'Confirm', danger = false }) {
         const dlg = $('#dlg-confirm');
@@ -161,7 +154,7 @@
     $('#dlg-confirm [data-confirm-ok]')?.addEventListener('click', () => $('#dlg-confirm').close('ok'));
     $('#dlg-confirm [data-confirm-cancel]')?.addEventListener('click', () => $('#dlg-confirm').close());
 
-    // Page forms (not sent with fetch) opt in with data-confirm="<question>".
+    // normal forms: add data-confirm="Question?"
     document.addEventListener('submit', async (e) => {
         const form = e.target;
         if (!form.matches('form[data-confirm]') || form.dataset.confirmed === '1') return;
@@ -175,7 +168,7 @@
     });
 
     /* ---------------------------------------------------------------
-       Toasts: bottom-right, 5 seconds, optional Undo
+       Toasts (bottom right, 5s, optional Undo)
        --------------------------------------------------------------- */
     const TOAST_ICONS = {
         ok: '<path d="M5 10.5l3 3 7-7"/>',
@@ -212,7 +205,7 @@
     if (window.AD_FLASH?.toast) toast(window.AD_FLASH.toast);
 
     /* ---------------------------------------------------------------
-       Form errors: shown under each field on Save, not while typing
+       Form errors (shown on save)
        --------------------------------------------------------------- */
     function clearErrors(form) {
         $$('[data-error]', form).forEach((el) => { el.textContent = ''; });
@@ -235,7 +228,7 @@
     }
 
     /* ---------------------------------------------------------------
-       Tables: search box + filter pills + empty state (current page)
+       Tables: search, filter pills, empty state (client side only)
        --------------------------------------------------------------- */
     const tableState = new Map();
 
@@ -333,7 +326,7 @@
             refreshTable(table);
         });
 
-        // ?status=pending (from the Tonight card or dashboard links) preselects a pill.
+        // ?status=pending preselects a pill
         const wanted = new URLSearchParams(location.search).get('status');
         if (wanted && $(`[data-chip="${wanted}"]`, chips)) setChip(table, wanted);
     });
@@ -346,7 +339,7 @@
     }
 
     /* ---------------------------------------------------------------
-       Sidebar: menu toggle on small screens + log out popover
+       Sidebar: mobile menu + logout popover
        --------------------------------------------------------------- */
     const menuToggle = $('[data-menu-toggle]');
     if (menuToggle) {
@@ -380,8 +373,8 @@
     }
 
     /* ---------------------------------------------------------------
-       Reservations (Dashboard + Reservations page)
-       Each row carries data-res (App\Http\Resources\ReservationResource).
+       Reservations (dashboard + reservations page).
+       Row data is in data-res (ReservationResource).
        --------------------------------------------------------------- */
     const STATUS = {
         pending: 'Pending', approved: 'Approved', checked_in: 'Checked in', checked_out: 'Checked out',
@@ -405,7 +398,7 @@
         return `${md(r.check_in)} – ${end}${withYear ? ', ' + b.getFullYear() : ''}`;
     }
 
-    // Must match resources/views/admin/partials/reservation-actions.blade.php
+    // keep in sync with admin/partials/reservation-actions.blade.php
     function actionsHtml(r, mode) {
         if (mode === 'view') return btn('view', 'View');
         if (mode === 'arrival') {
@@ -441,6 +434,7 @@
             oneLine: `${r.guest} · ${r.accommodation} · ${range(r)}`,
             accommodationCap: r.capacity ? `${r.accommodation} · up to ${r.capacity} guests` : r.accommodation,
             datesRate: `${range(r, true)} · ${plural(r.nights, 'night')} × ${money(r.price_per_night)}`,
+            amenityList: (r.amenities || []).length ? r.amenities.map((a) => `${a.quantity}× ${a.name} (${money(a.subtotal)})`).join(', ') : 'None',
             chip: chipHtml(r.status),
             history: r.history.map((h) => `<li><span class="ad-dot ad-dot-gold" aria-hidden="true"></span><span>${esc(h.text)}<small>${esc(h.when)}</small></span></li>`).join(''),
             drawerActions,
@@ -453,7 +447,7 @@
         $$('[data-pending-count]').forEach((el) => { el.textContent = count; });
     }
 
-    /** Store the server's copy of a reservation and redraw every place it appears. */
+    // save the new data and redraw the row
     function applyReservation(r, pendingCount) {
         RES.set(r.code, r);
         $$(`[data-row="${r.code}"]`).forEach((row) => {
@@ -516,7 +510,7 @@
         actions.decline(current);
     });
 
-    /** Submit one of the status dialogs to its URL on the reservation. */
+    // submit a status dialog
     function onStatusSubmit(name, urlKey, buildData, after) {
         const form = $(`[data-form="${name}"]`);
         if (!form) return;
@@ -571,14 +565,25 @@
             return ci && co && co > ci ? Math.round((toDate(co) - toDate(ci)) / 864e5) : 0;
         };
 
+        const amenityInputs = $$('[data-walkin-amenity]', walkin);
+        const pickedAmenities = () => amenityInputs
+            .map((i) => ({ id: i.dataset.id, name: i.dataset.name, qty: Math.max(0, parseInt(i.value, 10) || 0), price: Number(i.dataset.price) }))
+            .filter((a) => a.qty > 0);
+
         const updateTotal = () => {
             const acc = free.find((a) => String(a.id) === select.value);
             const n = nights();
-            $('[data-walkin-calc]', walkin).textContent = acc && n ? `${plural(n, 'night')} × ${money(acc.price)}` : '—';
-            $('[data-walkin-total]', walkin).textContent = money(acc && n ? acc.price * n : 0);
+            const picked = pickedAmenities();
+            const extras = picked.reduce((sum, a) => sum + a.qty * a.price, 0);
+            const parts = [];
+            if (acc && n) parts.push(`${plural(n, 'night')} × ${money(acc.price)}`);
+            if (picked.length) parts.push(`amenities ${money(extras)}`);
+            $('[data-walkin-calc]', walkin).textContent = parts.join(' + ') || '—';
+            $('[data-walkin-total]', walkin).textContent = money((acc && n ? acc.price * n : 0) + extras);
         };
+        amenityInputs.forEach((i) => i.addEventListener('input', updateTotal));
 
-        // Ask the server which accommodations are free for the chosen dates.
+        // get free villas for the dates
         const loadAvailability = async () => {
             const ci = walkin.check_in_date.value;
             const co = walkin.check_out_date.value;
@@ -614,7 +619,7 @@
         walkin.check_out_date.addEventListener('change', loadAvailability);
         select.addEventListener('change', updateTotal);
 
-        // Picking a name from the customer list links the booking to that account.
+        // link to an existing customer
         const hint = $('[data-walkin-guest-hint]', walkin);
         walkin.guest_name.addEventListener('input', () => {
             const match = $$('#ad-customer-list option').find((o) => o.value.toLowerCase() === walkin.guest_name.value.trim().toLowerCase());
@@ -636,14 +641,18 @@
             e.preventDefault();
             const guest = walkin.guest_name.value.trim();
             const villa = select.selectedOptions[0]?.value ? select.selectedOptions[0].textContent.split(' · ')[0] : '';
+            const picked = pickedAmenities();
             const yes = await askConfirm({
                 title: guest ? `Create a walk-in reservation for ${guest}?` : 'Create this walk-in reservation?',
-                text: [villa, walkin.check_in_date.value && walkin.check_out_date.value ? `${range({ check_in: walkin.check_in_date.value, check_out: walkin.check_out_date.value }, true)}` : '', `Total ${$('[data-walkin-total]', walkin).textContent}`].filter(Boolean).join(' · '),
+                text: [villa, walkin.check_in_date.value && walkin.check_out_date.value ? `${range({ check_in: walkin.check_in_date.value, check_out: walkin.check_out_date.value }, true)}` : '', picked.map((a) => `${a.qty}× ${a.name}`).join(', '), `Total ${$('[data-walkin-total]', walkin).textContent}`].filter(Boolean).join(' · '),
                 ok: 'Create reservation',
             });
             if (!yes) return;
             busy(walkin, async () => {
-                const res = await api(walkin.action, { method: 'POST', data: formData(walkin) });
+                // Sent as JSON, so the "amenities[3]" inputs are rebuilt as one amenities object.
+                const data = Object.fromEntries(Object.entries(formData(walkin)).filter(([k]) => !k.startsWith('amenities[')));
+                data.amenities = Object.fromEntries(pickedAmenities().map((a) => [a.id, a.qty]));
+                const res = await api(walkin.action, { method: 'POST', data });
                 if (!res.ok) return handleFailure(res, walkin);
 
                 const r = res.body.reservation;
@@ -662,10 +671,10 @@
     }
 
     /* ---------------------------------------------------------------
-       Accommodations / Amenities / Packages: Add, Edit, Delete
+       Accommodations / Amenities / Packages: add, edit, delete
        --------------------------------------------------------------- */
 
-    /* Tag input for package inclusions */
+    /* Inclusions tag input (Enter adds, Backspace removes) */
     const tagBox = $('[data-tag-input]');
     const tagInput = tagBox && (() => {
         const input = $('input', tagBox);
@@ -796,7 +805,7 @@
             deleting = tr;
             const name = tr.dataset.name;
 
-            // Accommodations with upcoming or current stays can't be deleted (checked again on the server).
+            // has bookings, can't delete (server checks too)
             if (tr.dataset.active) {
                 const codes = tr.dataset.active.split(', ');
                 fill($('#dlg-delete-blocked'), {
@@ -890,7 +899,7 @@
             userForm.email.value = u.email || '';
             $$('input[name="role"]', userForm).forEach((r) => { r.checked = r.value === u.role; r.disabled = isSelf; });
 
-            // An admin can't change their own role, so there's always at least one admin.
+            // can't change your own role
             $('[data-role-picker]', userForm).hidden = isSelf;
             const locked = $('[data-role-locked]', userForm);
             locked.hidden = !isSelf;
@@ -963,7 +972,7 @@
     }
 
     /* ---------------------------------------------------------------
-       Logs: filters submit the GET form; Export downloads from the server
+       Logs page
        --------------------------------------------------------------- */
     const logFilters = $('[data-log-filters]');
     if (logFilters) {
@@ -994,7 +1003,7 @@
             eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
         });
 
-        // The server checks the password; this only catches empty fields early.
+        // empty check only, server does the rest
         login.addEventListener('submit', (e) => {
             const errors = {};
             if (!login.login.value.trim()) errors.login = 'Enter your username or email.';

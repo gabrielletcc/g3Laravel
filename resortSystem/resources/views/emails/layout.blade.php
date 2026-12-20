@@ -1,8 +1,6 @@
 {{--
-    Casa de Luna email shell. Email programs ignore stylesheets, so every
-    style is inline and the layout is built from tables.
-    Sections: preheader (inbox preview line), eyebrow, title, content,
-    footnote (the small line under the card; has a default).
+    Email layout (inline styles only, emails ignore CSS files).
+    Sections: preheader, eyebrow, title, content, footnote
 --}}
 @php
     $serif = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";

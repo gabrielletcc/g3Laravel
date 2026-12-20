@@ -1,3 +1,4 @@
+{{-- Reset password email. --}}
 @extends('emails.layout')
 
 @section('title', 'Reset your password')

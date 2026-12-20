@@ -10,9 +10,7 @@ use App\Services\ActivityLogger;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\View\View;
 
-/**
- * Activity logs: read-only, admin only.
- */
+// Admin > Logs (admin only). List with filters + CSV export.
 class LogController extends Controller
 {
     private const PER_PAGE = 20;
@@ -30,7 +28,7 @@ class LogController extends Controller
         ]);
     }
 
-    /** Download the entries that match the current filters. */
+    // Export CSV with the current filters
     public function export(LogFilterRequest $request, ActivityLogger $logger): StreamedResponse
     {
         $filters = $request->filters();
@@ -40,7 +38,7 @@ class LogController extends Controller
 
         return response()->streamDownload(function () use ($filters) {
             $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows ₱ and quotes correctly
+            fwrite($out, "\xEF\xBB\xBF"); // BOM so Excel opens it as UTF-8, otherwise ₱ and quotes come out garbled
             fputcsv($out, ['log_id', 'user', 'action', 'date_time'], escape: '');
 
             Log::with('user')->filter($filters)->latest('dateTime')->latest('logs_id')

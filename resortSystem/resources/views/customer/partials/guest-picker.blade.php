@@ -1,4 +1,4 @@
-{{-- Guests dropdown, driven by js/customer/search.js. Expects $rooms, $adults, $children. --}}
+{{-- Guests dropdown. $rooms, $adults, $children --}}
 <div class="cl-field cl-guests">
     <label for="guests-toggle" class="cl-label">Guests</label>
     <button type="button" id="guests-toggle" class="cl-input cl-guests-toggle"

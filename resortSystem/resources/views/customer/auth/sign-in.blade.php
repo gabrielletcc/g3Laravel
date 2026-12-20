@@ -1,3 +1,4 @@
+{{-- Guest sign in. --}}
 @extends('customer.layouts.app')
 
 @section('title', 'Sign In')

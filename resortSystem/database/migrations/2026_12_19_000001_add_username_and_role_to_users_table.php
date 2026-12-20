@@ -4,19 +4,16 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Staff sign in with a username, and every account has a role that decides
- * what it can reach: admin (everything), employee (no Users / Logs) or customer.
- */
+// username, role and must_change_password on users.
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // Nullable: guests who tick "create an account" while booking get no username.
+            // nullable, accounts made while booking have no username
             $table->string('username', 50)->nullable()->unique()->after('name');
             $table->enum('role', ['admin', 'employee', 'customer'])->default('customer')->after('email')->index();
-            // Set when an admin creates the account or resets its password.
+            // true = on a temp password
             $table->boolean('must_change_password')->default(false)->after('password');
         });
     }

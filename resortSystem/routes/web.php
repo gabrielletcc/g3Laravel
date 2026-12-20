@@ -1,5 +1,8 @@
 <?php
 
+// Routes: guest site, accounts, then admin (/admin).
+// Middleware: role:... (EnsureUserHasRole), password.changed (EnsurePasswordIsChanged).
+
 use App\Http\Controllers\Admin\AccommodationController;
 use App\Http\Controllers\Admin\AmenityController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -23,19 +26,21 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\PaymentController;
 
 
-//Payment routes
+// Payments (Xendit). Webhook skips CSRF, see bootstrap/app.php
 Route::get('/payment/start/{id}', [PaymentController::class, 'start'])->name('payment.start');
 Route::post('/webhooks/xendit', [PaymentController::class, 'webhook'])->name('webhooks.xendit');
 Route::get('/payment/complete/{id}', [PaymentController::class, 'complete'])->name('payment.complete');
 
-//Google OAuth routes
+// "Continue with Google"
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
 
+// Guest site pages
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/villas', [PageController::class, 'villas'])->name('villas.index');
 Route::get('/experiences', [PageController::class, 'experiences'])->name('experiences.index');
 
+// Booking flow
 Route::get('/book-with-us', [BookingController::class, 'search'])->name('booking.search');
 Route::get('/book-with-us/villas', [BookingController::class, 'villas'])->name('booking.villas');
 Route::post('/book-with-us/villas', [BookingController::class, 'selectVilla'])->name('booking.select-villa');
@@ -46,7 +51,7 @@ Route::get('/book-with-us/guest-details', [BookingController::class, 'guestDetai
 Route::post('/book-with-us/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
 Route::get('/book-with-us/confirmation/{id}', [BookingController::class, 'confirmation'])->name('booking.confirmation');
 
-//Accounts: guest sign-in, registration, passwords
+// Accounts: sign in, create account, passwords
 
 Route::middleware('guest')->group(function () {
     Route::view('/sign-in', 'customer.auth.sign-in')->name('login');
@@ -55,7 +60,7 @@ Route::middleware('guest')->group(function () {
     Route::view('/create-account', 'customer.auth.create-account')->name('register');
     Route::post('/create-account', [RegisterController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
 
-    // Forgot password: the email links to password.reset.
+    // Forgot password (keep the name password.reset, Laravel uses it)
     Route::view('/forgot-password', 'customer.auth.forgot-password')->name('password.request');
     Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])->middleware('throttle:5,1')->name('password.email');
     Route::get('/reset-password/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
@@ -65,12 +70,12 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/sign-out', [CustomerLoginController::class, 'destroy'])->name('logout');
 
-    // After signing in with a temporary password.
+    // Change temp password
     Route::get('/account/password', [ChangePasswordController::class, 'edit'])->name('password.change');
     Route::put('/account/password', [ChangePasswordController::class, 'update'])->name('password.change.update');
 });
 
-//Customer account
+// My reservations (signed in customers only)
 
 Route::middleware(['auth', 'role:customer', 'password.changed'])
     ->prefix('my-reservations')
@@ -82,7 +87,7 @@ Route::middleware(['auth', 'role:customer', 'password.changed'])
         Route::patch('/{reservation}/cancel', 'cancel')->name('cancel');
     });
 
-//Admin side | Staff only (admin + employee). Users and Logs are admin only.
+// Admin side. Admins and employees, except Users and Logs which are admin only.
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
@@ -111,7 +116,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 Route::patch('/check-out', 'checkOut')->name('check-out');
             });
 
-        // The resort: accommodations, amenities, packages
+        // Accommodations, amenities, packages
         Route::get('/accommodations', [AccommodationController::class, 'index'])->name('accommodations');
         Route::patch('/accommodations/{accommodation}/maintenance', [AccommodationController::class, 'maintenance'])->name('accommodations.maintenance');
         Route::resource('accommodations', AccommodationController::class)->only(['store', 'update', 'destroy']);
@@ -122,7 +127,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/packages', [PackageController::class, 'index'])->name('packages');
         Route::resource('packages', PackageController::class)->only(['store', 'update', 'destroy']);
 
-        // Back office: admin only
+        // Admin only
         Route::middleware('role:admin')->group(function () {
             Route::get('/users', [UserController::class, 'index'])->name('users');
             Route::resource('users', UserController::class)->only(['store', 'update']);

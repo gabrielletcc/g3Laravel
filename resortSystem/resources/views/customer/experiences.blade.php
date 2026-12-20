@@ -1,3 +1,4 @@
+{{-- Experiences page. --}}
 @extends('customer.layouts.app')
 
 @section('title', 'Experiences')

@@ -1,4 +1,5 @@
-@extends('emails.layout')
+{{-- Payment receipt email. --}}
+@extends('emails.reservations.layout')
 
 @section('preheader', 'We\'ve received your payment for ' . $reservation->reference . '.')
 @section('eyebrow', 'Payment received')

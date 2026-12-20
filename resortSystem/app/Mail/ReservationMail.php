@@ -11,10 +11,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-/**
- * Shared base for the emails a guest gets about their reservation.
- * Each subclass only names its subject and template.
- */
+// Base class for reservation emails. Send them through GuestMailer.
 abstract class ReservationMail extends Mailable
 {
     use Queueable, SerializesModels;

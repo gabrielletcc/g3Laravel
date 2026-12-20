@@ -1,3 +1,4 @@
+{{-- Staff reset password page. --}}
 @extends('admin.layouts.auth')
 
 @section('title', 'Reset your password')

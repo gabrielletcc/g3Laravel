@@ -1,3 +1,4 @@
+{{-- Guest site footer. --}}
 <footer class="cl-footer">
     <div class="cl-footer-inner">
         <div class="cl-footer-brand">

@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Models\Reservation;
 use Illuminate\Validation\Rule;
 
+// Decline dialog. Reason required, message optional.
 class DeclineReservationRequest extends AdminFormRequest
 {
     /**

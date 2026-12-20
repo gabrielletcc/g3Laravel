@@ -1,3 +1,4 @@
+{{-- Booking step 4: guest details and payment. --}}
 @extends('customer.layouts.app')
 
 @section('title', 'Guest Details & Payment')

@@ -1,3 +1,4 @@
+{{-- Amenity table row. --}}
 <tr data-item="{{ json_encode($amenity->only(['amenity_id', 'amenity_name', 'description', 'price_per_use'])) }}"
     data-name="{{ $amenity->amenity_name }}"
     data-update-url="{{ route('admin.amenities.update', $amenity) }}"

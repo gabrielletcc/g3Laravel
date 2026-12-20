@@ -1,3 +1,4 @@
+{{-- Accommodation table row. Also returned by the server after saving. --}}
 <tr data-item="{{ json_encode($accommodation->only(['accommodation_id', 'accommodation_name', 'description', 'capacity', 'price_per_night', 'availability_status'])) }}"
     data-name="{{ $accommodation->accommodation_name }}"
     data-active="{{ $accommodation->activeReservations->pluck('code')->implode(', ') }}"

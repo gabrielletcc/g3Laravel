@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-
+// New reservation statuses + workflow columns (confirmed -> approved).
 return new class extends Migration
 {
     private const OLD = ['pending', 'confirmed', 'cancelled'];

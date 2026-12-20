@@ -4,11 +4,8 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/**
- * Base for admin-side forms. Access is checked by the route's `role`
- * middleware; this class gives every form the same short messages the
- * design uses under each field ("Required.", "Must be at least 1.").
- */
+// Base for admin forms: short error messages + trims inputs.
+// Access is handled by the route middleware.
 abstract class AdminFormRequest extends FormRequest
 {
     public function authorize(): bool
@@ -39,7 +36,7 @@ abstract class AdminFormRequest extends FormRequest
         return [];
     }
 
-    /** Trim every string input before validating. */
+    // trim all inputs
     protected function prepareForValidation(): void
     {
         $this->merge(array_map(

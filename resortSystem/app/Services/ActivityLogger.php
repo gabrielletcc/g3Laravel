@@ -6,10 +6,7 @@ use App\Models\Log;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
-/**
- * Writes one line to the Activity logs (logs table). Every add, edit,
- * approval, sign-in and sign-out on the admin side goes through here.
- */
+// Writes to the activity log: $logger->record('Did something');
 class ActivityLogger
 {
     public function record(string $action, ?User $user = null): Log

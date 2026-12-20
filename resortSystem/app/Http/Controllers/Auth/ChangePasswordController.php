@@ -11,9 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-/**
- * After signing in with a temporary password, the user must choose their own.
- */
+// Forces users on a temp password to set a new one (/account/password).
 class ChangePasswordController extends Controller
 {
     public function __construct(private ActivityLogger $logger)

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+// Add-on on a reservation. Price is copied at booking time.
 class ReservationExperience extends Model
 {
     protected $table = 'reservation_experiences';

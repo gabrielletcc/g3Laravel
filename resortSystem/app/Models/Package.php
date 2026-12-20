@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+// Stay package guests can add when booking.
 class Package extends Model
 {
     protected $table = 'packages';
@@ -27,8 +28,7 @@ class Package extends Model
     }
 
     /**
-     * inclusions_details holds one inclusion per line (the customer pages read
-     * it the same way). Older comma-separated values are split on commas.
+     * $package->inclusions_list. Splits by line (or comma for old rows).
      *
      * @return array<int, string>
      */

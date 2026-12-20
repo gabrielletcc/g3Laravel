@@ -7,10 +7,7 @@ use App\Models\Reservation;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/**
- * Data for the admin sidebar on every page: the signed-in user, the pending
- * badge and the counts behind the "Tonight" card.
- */
+// Data for the admin sidebar ($me, $tonight). Registered in AppServiceProvider.
 class AdminSidebarComposer
 {
     public function __construct(private Request $request)

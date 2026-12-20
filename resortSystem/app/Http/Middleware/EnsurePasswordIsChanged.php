@@ -6,11 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Accounts created by an admin, or whose password an admin reset, sign in
- * with a temporary password. Until they choose a new one, every page sends
- * them to the "Choose a new password" screen.
- */
+// 'password.changed' middleware. Sends temp-password users to change it first.
 class EnsurePasswordIsChanged
 {
     public function handle(Request $request, Closure $next): Response

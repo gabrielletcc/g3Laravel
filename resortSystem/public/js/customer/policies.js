@@ -1,9 +1,4 @@
-/*
- * Policy pop-ups (partials/policy-dialogs.blade.php).
- * Links with data-policy="booking-terms" open <dialog id="policy-booking-terms">.
- * Closes with the × or Close button, the Escape key, or a click outside the box.
- * "I agree" ticks the checkbox named in data-dialog-agree, then closes.
- */
+// Policy popups (data-policy links).
 document.addEventListener('DOMContentLoaded', function () {
     var lastTrigger = null;
 
@@ -18,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         link.setAttribute('aria-haspopup', 'dialog');
         link.addEventListener('click', function (e) {
-            // The link sits inside the checkbox label: don't let the click tick the box.
+            // don't tick the checkbox
             e.preventDefault();
             e.stopPropagation();
             lastTrigger = link;
@@ -43,7 +38,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
 
-        // A click on the backdrop lands on the <dialog> element itself.
+        // backdrop click
         dialog.addEventListener('click', function (e) {
             if (e.target === dialog) close(dialog);
         });

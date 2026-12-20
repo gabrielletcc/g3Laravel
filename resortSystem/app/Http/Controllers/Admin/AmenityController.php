@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
+// Admin > Amenities. Add/edit/delete add-on experiences.
 class AmenityController extends Controller
 {
     use RespondsToAdminRequests;

@@ -1,3 +1,4 @@
+{{-- "Why sign up" list. --}}
 <section class="cl-section">
     <div class="cl-container">
         <ul class="cl-perks">
