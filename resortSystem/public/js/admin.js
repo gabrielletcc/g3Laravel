@@ -756,7 +756,7 @@
         const noun = root.dataset.noun;
         const table = $('table', root);
         const form = $(`[data-form="${kind}"]`);
-        const dialog = form.closest('dialog');   // null for the Accommodations side panel
+        const dialog = form.closest('dialog');   // null when the form sits in a side panel
         const panel = form.closest('.ad-panel');
         let editing = null;   // the <tr> being edited, or null for Add
         let deleting = null;
