@@ -36,7 +36,8 @@
                         <a href="{{ route('account.reservations.index') }}" class="cl-account-item" role="menuitem">My reservations</a>
                     @endunless
 
-                    <form action="{{ route('logout') }}" method="POST">
+                    <form action="{{ route('logout') }}" method="POST"
+                          data-confirm="Sign out?" data-confirm-text="You'll need your password to see your reservations again." data-confirm-ok="Sign out" data-confirm-cancel="Stay signed in">
                         @csrf
                         <button type="submit" class="cl-account-item cl-account-item--out" role="menuitem">Sign out</button>
                     </form>

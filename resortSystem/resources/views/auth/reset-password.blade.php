@@ -6,7 +6,8 @@
     <h1 class="ad-title">Reset your password</h1>
     <p class="ad-lead">Choose a new password — at least 8 characters, with letters and numbers.</p>
 
-    <form class="ad-login-form" method="POST" action="{{ route('password.store') }}" novalidate>
+    <form class="ad-login-form" method="POST" action="{{ route('password.store') }}" novalidate
+          data-confirm="Save your new password?" data-confirm-text="Your old password will stop working right away." data-confirm-ok="Save password">
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
 

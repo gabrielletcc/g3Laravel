@@ -1119,3 +1119,4 @@ textarea.cl-input { resize: vertical; min-height: 120px; line-height: 1.6; }
 }
 
 .cl-account-avatar.is-current { background: rgba(193, 173, 142, 0.22); border-color: var(--sand); }
+.cl-btn.is-busy { opacity: .7; cursor: progress; }

@@ -12,7 +12,8 @@
     </section>
 
     <div class="cl-container cl-auth-wrap">
-        <form class="cl-auth-card" action="{{ route('password.store') }}" method="POST">
+        <form class="cl-auth-card" action="{{ route('password.store') }}" method="POST"
+              data-confirm="Save your new password?" data-confirm-text="Your old password will stop working right away." data-confirm-ok="Save password">
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
             @include('customer.partials.booking-errors')

@@ -14,7 +14,10 @@
     @include('customer.partials.booking-steps', ['step' => 3])
 
     <div class="cl-booking-body">
-        <form id="experiences-form" class="cl-container cl-checkout" action="{{ route('booking.save-experiences') }}" method="POST">
+        <form id="experiences-form" class="cl-container cl-checkout" action="{{ route('booking.save-experiences') }}" method="POST"
+              data-confirm="Continue to guest details?"
+              data-confirm-text="Your package and experience choices will be saved to this booking. You can still come back and change them."
+              data-confirm-ok="Continue">
             @csrf
             <input type="hidden" name="package_id" id="package_id" value="{{ $selectedPackage }}">
 

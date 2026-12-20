@@ -103,7 +103,10 @@
                             <p class="cl-price">&#8369;{{ number_format($villa->price_per_night * $nights) }}</p>
                             <p class="cl-note">Total for {{ $nightsLabel }} &middot; taxes &amp; fees at checkout</p>
 
-                            <form action="{{ route('booking.select-villa') }}" method="POST">
+                            <form action="{{ route('booking.select-villa') }}" method="POST"
+                                  data-confirm="Choose {{ $villa->accommodation_name }}?"
+                                  data-confirm-text="₱{{ number_format($villa->price_per_night * $nights) }} for {{ $nightsLabel }}.{{ $selected ? ' This replaces ' . $selected->accommodation_name . ' in your booking.' : '' }}"
+                                  data-confirm-ok="Choose villa">
                                 @csrf
                                 <input type="hidden" name="accommodation_id" value="{{ $villa->accommodation_id }}">
                                 <input type="hidden" name="sort" value="{{ $sort }}">

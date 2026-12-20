@@ -12,7 +12,10 @@
     @include('customer.partials.booking-steps', ['step' => 4])
 
     <div class="cl-booking-body">
-        <form class="cl-container cl-checkout" action="{{ route('booking.confirm') }}" method="POST">
+        <form class="cl-container cl-checkout" action="{{ route('booking.confirm') }}" method="POST"
+              data-confirm="Place this reservation?"
+              data-confirm-text="{{ $villa->accommodation_name }}, {{ \Carbon\Carbon::parse($booking['check_in_date'])->format('M j') }} to {{ \Carbon\Carbon::parse($booking['check_out_date'])->format('M j, Y') }}. Total ₱{{ number_format($summary['total']) }}."
+              data-confirm-ok="Place reservation" data-confirm-cancel="Review details">
             @csrf
             <div class="cl-checkout-main">
                 <a href="{{ route('booking.experiences') }}" class="cl-back">&larr; Back to experiences</a>

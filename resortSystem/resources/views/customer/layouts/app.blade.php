@@ -22,6 +22,9 @@
 
     @include('customer.partials.footer')
 
+    @include('customer.partials.confirm-dialog')
+
+    <script src="{{ asset('js/customer/confirm.js') }}" defer></script>
     @stack('scripts')
 </body>
 </html>

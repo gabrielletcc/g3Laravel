@@ -12,7 +12,8 @@
     </section>
 
     <div class="cl-container cl-auth-wrap">
-        <form class="cl-auth-card" action="{{ route('register.store') }}" method="POST">
+        <form class="cl-auth-card" action="{{ route('register.store') }}" method="POST"
+              data-confirm="Create your account?" data-confirm-text="We'll set up your Casa de Luna account with the details you entered." data-confirm-ok="Create account">
             @csrf
             <div class="cl-auth-card-head">
                 <h2 class="cl-subhead-title">Your details</h2>

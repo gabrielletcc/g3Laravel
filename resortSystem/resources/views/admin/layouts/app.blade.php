@@ -29,6 +29,7 @@
     </div>
 
     @yield('dialogs')
+    @include('admin.partials.confirm-dialog')
 
     <div class="ad-toasts" id="ad-toasts" aria-live="polite"></div>
 

@@ -129,6 +129,52 @@
     }
 
     /* ---------------------------------------------------------------
+       Confirm: askConfirm({ title, text, ok, danger }) resolves true on
+       "Confirm", false on Cancel / Escape / backdrop. Opens on top of any
+       dialog that is already open (e.g. the Add/Edit form).
+       --------------------------------------------------------------- */
+    function askConfirm({ title, text = '', ok = 'Confirm', danger = false }) {
+        const dlg = $('#dlg-confirm');
+        if (!dlg) return Promise.resolve(true);
+        const okBtn = $('[data-confirm-ok]', dlg);
+        $('[data-confirm-title]', dlg).textContent = title;
+        const body = $('[data-confirm-text]', dlg);
+        body.textContent = text;
+        body.hidden = !text;
+        okBtn.textContent = ok;
+        okBtn.classList.toggle('ad-btn-danger', danger);
+        okBtn.classList.toggle('ad-btn-dark', !danger);
+
+        const opener = document.activeElement;
+        dlg.returnValue = '';
+        openDialog(dlg);
+        okBtn.focus();
+        return new Promise((resolve) => {
+            dlg.addEventListener('close', () => {
+                const yes = dlg.returnValue === 'ok';
+                if (!yes) opener?.focus?.();
+                resolve(yes);
+            }, { once: true });
+        });
+    }
+
+    $('#dlg-confirm [data-confirm-ok]')?.addEventListener('click', () => $('#dlg-confirm').close('ok'));
+    $('#dlg-confirm [data-confirm-cancel]')?.addEventListener('click', () => $('#dlg-confirm').close());
+
+    // Page forms (not sent with fetch) opt in with data-confirm="<question>".
+    document.addEventListener('submit', async (e) => {
+        const form = e.target;
+        if (!form.matches('form[data-confirm]') || form.dataset.confirmed === '1') return;
+        e.preventDefault();
+        const d = form.dataset;
+        const yes = await askConfirm({ title: d.confirm, text: d.confirmText || '', ok: d.confirmOk || 'Confirm', danger: 'confirmDanger' in d });
+        if (!yes) return;
+        form.dataset.confirmed = '1';
+        if (e.submitter) e.submitter.classList.add('is-loading');
+        HTMLFormElement.prototype.submit.call(form);
+    });
+
+    /* ---------------------------------------------------------------
        Toasts: bottom-right, 5 seconds, optional Undo
        --------------------------------------------------------------- */
     const TOAST_ICONS = {
@@ -586,8 +632,16 @@
             openDialog($('#dlg-walkin'));
         }));
 
-        walkin.addEventListener('submit', (e) => {
+        walkin.addEventListener('submit', async (e) => {
             e.preventDefault();
+            const guest = walkin.guest_name.value.trim();
+            const villa = select.selectedOptions[0]?.value ? select.selectedOptions[0].textContent.split(' · ')[0] : '';
+            const yes = await askConfirm({
+                title: guest ? `Create a walk-in reservation for ${guest}?` : 'Create this walk-in reservation?',
+                text: [villa, walkin.check_in_date.value && walkin.check_out_date.value ? `${range({ check_in: walkin.check_in_date.value, check_out: walkin.check_out_date.value }, true)}` : '', `Total ${$('[data-walkin-total]', walkin).textContent}`].filter(Boolean).join(' · '),
+                ok: 'Create reservation',
+            });
+            if (!yes) return;
             busy(walkin, async () => {
                 const res = await api(walkin.action, { method: 'POST', data: formData(walkin) });
                 if (!res.ok) return handleFailure(res, walkin);
@@ -707,11 +761,17 @@
             if (e.target.closest('[data-crud-delete]')) askDelete(tr);
         });
 
-        form.addEventListener('submit', (e) => {
+        form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const data = formData(form);
             if (tagInput) data.inclusions = tagInput.get();
             const target = editing;
+
+            const label = target ? target.dataset.name : ($('input:not([type=hidden])', form)?.value.trim() || '');
+            const yes = await askConfirm(target
+                ? { title: `Save changes to “${label}”?`, text: `The updated ${noun} is shown to staff and guests right away.`, ok: 'Save changes' }
+                : { title: label ? `Add “${label}”?` : `Add this ${noun}?`, text: `The new ${noun} is listed right away.`, ok: `Add ${noun}` });
+            if (!yes) return;
 
             busy(form, async () => {
                 const res = await api(target ? target.dataset.updateUrl : form.action, {
@@ -776,9 +836,15 @@
         });
 
         const setMaintenance = $('[data-set-maintenance]');
-        setMaintenance?.addEventListener('click', () => {
+        setMaintenance?.addEventListener('click', async () => {
             const tr = deleting;
             if (!tr) return;
+            const yes = await askConfirm({
+                title: `Set ${tr.dataset.name} to Maintenance?`,
+                text: 'Guests can’t book it until you change its availability back. Existing reservations stay as they are.',
+                ok: 'Set to Maintenance',
+            });
+            if (!yes) return;
             busy(setMaintenance, async () => {
                 const res = await api(tr.dataset.maintenanceUrl, { method: 'PATCH' });
                 closeDialog($('#dlg-delete-blocked'));
@@ -849,10 +915,17 @@
             }
         });
 
-        userForm.addEventListener('submit', (e) => {
+        userForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const target = editing;
             const data = formData(userForm); // disabled role radios are left out for your own account
+
+            const who = userForm.name.value.trim() || userForm.username.value.trim();
+            const role = ROLE[data.role] || '';
+            const yes = await askConfirm(target
+                ? { title: `Save changes to ${target.dataset.name}?`, text: role && data.role !== itemOf(target).role ? `Their role changes to ${role}.` : '', ok: 'Save changes' }
+                : { title: who ? `Create an account for ${who}?` : 'Create this user?', text: `${role ? `${role} account. ` : ''}You’ll get a temporary password to give them.`, ok: 'Create user' });
+            if (!yes) return;
 
             busy(userForm, async () => {
                 const res = await api(target ? target.dataset.updateUrl : userForm.action, {
