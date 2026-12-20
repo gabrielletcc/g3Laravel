@@ -60,10 +60,12 @@ class BookingController extends Controller
                 $booking['accommodation_id'] = session()->pull('preferred_villa');
             }
 
-            // drop the villa if the group no longer fits
+            // drop the villa if the group no longer fits or it's booked on the new dates
             if (isset($booking['accommodation_id'])) {
                 $villa = Accommodation::find($booking['accommodation_id']);
-                if (! $villa || $villa->capacity < $booking['adults'] + $booking['children']) {
+                if (! $villa
+                    || $villa->capacity < $booking['adults'] + $booking['children']
+                    || ! $this->isFree($villa, $booking)) {
                     unset($booking['accommodation_id']);
                 }
             }
@@ -85,8 +87,11 @@ class BookingController extends Controller
 
         $totalVillas = Accommodation::bookable()->count();
 
+        // villas that fit the group, then only those not already booked on these dates
+        $fitting = Accommodation::bookable()->where('capacity', '>=', $guests)->count();
+
         $villas = Accommodation::query()
-            ->bookable()
+            ->freeBetween($booking['check_in_date'], $booking['check_out_date'])
             ->where('capacity', '>=', $guests)
             ->when($sort === 'recommended', function ($query) use ($guests) {
                 // best fit: group meets the villa's minimum, then the snuggest, then the cheapest
@@ -108,7 +113,7 @@ class BookingController extends Controller
         // top pick for the current sort, offered in the footer until a villa is chosen
         $recommended = $villas->first();
 
-        return view('customer.booking.choose-villa', compact('booking', 'villas', 'totalVillas', 'guests', 'nights', 'sort', 'selected', 'recommended'));
+        return view('customer.booking.choose-villa', compact('booking', 'villas', 'totalVillas', 'fitting', 'guests', 'nights', 'sort', 'selected', 'recommended'));
     }
 
     public function selectVilla(Request $request)
@@ -125,6 +130,10 @@ class BookingController extends Controller
         $villa = Accommodation::findOrFail($validated['accommodation_id']);
         if ($villa->capacity < $booking['adults'] + $booking['children']) {
             return back()->withErrors(['accommodation_id' => 'This villa does not fit your group.']);
+        }
+
+        if (! $this->isFree($villa, $booking)) {
+            return back()->withErrors(['accommodation_id' => "{$villa->accommodation_name} is already booked for these dates. Please choose another villa or change your dates."]);
         }
 
         $booking['accommodation_id'] = $villa->accommodation_id;
@@ -232,6 +241,12 @@ class BookingController extends Controller
         $guest = $this->signedInGuest();
 
         $reservation = DB::transaction(function () use ($validated, $booking, $summary, $guest) {
+            // Lock the villa and check again: it may have been booked since the guest picked it.
+            $villa = Accommodation::whereKey($booking['accommodation_id'])->lockForUpdate()->first();
+            if (! $villa || ! $this->isFree($villa, $booking)) {
+                return null;
+            }
+
             $userId = $guest?->getKey();
             if (! $guest && ! empty($validated['create_account'])) {
                 $user = User::firstOrCreate(
@@ -277,6 +292,15 @@ class BookingController extends Controller
 
             return $reservation;
         });
+
+        if (! $reservation) {
+            unset($booking['accommodation_id']);
+            session(['booking' => $booking]);
+
+            return redirect()->route('booking.villas')->withErrors([
+                'accommodation_id' => "Sorry, {$summary['villa']?->accommodation_name} was just booked for these dates. Please choose another villa.",
+            ]);
+        }
 
         $mailer->received($reservation);
 
@@ -329,6 +353,14 @@ class BookingController extends Controller
         $user = Auth::user();
 
         return $user && $user->hasRole(User::ROLE_CUSTOMER) ? $user : null;
+    }
+
+    // Not under maintenance and no approved or checked-in stay on these nights
+    private function isFree(Accommodation $villa, array $booking): bool
+    {
+        return Accommodation::whereKey($villa->getKey())
+            ->freeBetween($booking['check_in_date'], $booking['check_out_date'])
+            ->exists();
     }
 
     private function nights(array $booking): int

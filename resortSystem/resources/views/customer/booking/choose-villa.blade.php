@@ -46,7 +46,7 @@
                 <div>
                     <h1 class="cl-page-title">Choose your villa</h1>
                     <p class="cl-muted">
-                        {{ $villas->count() }} of {{ $totalVillas }} villas fit {{ $guestsLabel }}
+                        {{ $villas->count() }} of {{ $totalVillas }} villas available for {{ $guestsLabel }}
                         &middot; {{ $stayLabel }} &middot; {{ $nightsLabel }}
                     </p>
                 </div>
@@ -121,8 +121,13 @@
                     </article>
                 @empty
                     <div class="cl-empty">
-                        <p class="cl-display cl-display--sm">No single villa fits {{ $guestsLabel }}.</p>
-                        <p class="cl-muted">Try fewer guests, or contact us at <a href="mailto:stay@casadelunaresort.ph">stay@casadelunaresort.ph</a> for a group booking.</p>
+                        @if ($fitting > 0)
+                            <p class="cl-display cl-display--sm">Every villa for {{ $guestsLabel }} is booked on these dates.</p>
+                            <p class="cl-muted">Try other dates, or contact us at <a href="mailto:stay@casadelunaresort.ph">stay@casadelunaresort.ph</a> and we’ll help you find a stay.</p>
+                        @else
+                            <p class="cl-display cl-display--sm">No single villa fits {{ $guestsLabel }}.</p>
+                            <p class="cl-muted">Try fewer guests, or contact us at <a href="mailto:stay@casadelunaresort.ph">stay@casadelunaresort.ph</a> for a group booking.</p>
+                        @endif
                     </div>
                 @endforelse
             </div>
