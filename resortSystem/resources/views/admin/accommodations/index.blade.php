@@ -32,7 +32,6 @@
 @endsection
 
 @section('dialogs')
-    {{-- Add and Edit share this form: empty for Add, filled in for Edit. --}}
     <dialog class="ad-modal ad-modal-lg" id="dlg-form" aria-labelledby="acc-form-title">
         <form class="ad-modal-body" data-form="accommodation" action="{{ route('admin.accommodations.store') }}" novalidate>
             <h2 class="ad-modal-title" id="acc-form-title" data-form-title>Add accommodation</h2>
@@ -112,7 +111,6 @@
                     <span class="ad-error" data-error="availability_status"></span>
                 </label>
             </div>
-            <p class="ad-muted ad-small">Photo: save it as <code>public/images/customer/villas/</code> followed by the name in lowercase with dashes, e.g. <code>luna-suite.jpg</code>. Until then guests see a placeholder.</p>
             <div class="ad-modal-actions">
                 <button type="button" class="ad-btn" data-close>Cancel</button>
                 <button type="submit" class="ad-btn ad-btn-dark" data-submit-label>Add accommodation</button>

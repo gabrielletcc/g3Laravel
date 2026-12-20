@@ -1077,3 +1077,35 @@ tr.is-selected [data-crud-edit] { border-color: var(--ad-ink); }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.ad-tag-input { position: relative; }
+
+.ad-modal { overflow: visible; }
+
+.ad-tag-menu[hidden] { display: none !important; }
+
+.ad-tag-menu {
+    position: absolute;
+    left: 0; right: 0;
+    top: calc(100% + 6px);
+    max-height: 200px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: var(--ad-paper);
+    border: 1px solid var(--ad-line);
+    border-radius: 12px;
+    box-shadow: var(--ad-shadow);
+    z-index: 60;
+}
+
+.ad-tag-menu li {
+    padding: 8px 10px;
+    font-size: 13.5px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.ad-tag-menu li:hover,
+.ad-tag-menu li.is-active { background: #F3EDE3; }

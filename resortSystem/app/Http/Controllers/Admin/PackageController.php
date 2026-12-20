@@ -23,9 +23,17 @@ class PackageController extends Controller
 
     public function index(): View
     {
-        return view('admin.packages.index', [
-            'packages' => Package::orderBy('package_id')->get(),
-        ]);
+        $packages = Package::orderBy('package_id')->get();
+
+        $inclusionOptions = $packages
+            ->flatMap(fn (Package $p) => collect($p->inclusions_list))
+            ->map(fn ($i) => trim($i))
+            ->filter()
+            ->unique(fn ($i) => mb_strtolower($i))
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+
+        return view('admin.packages.index', compact('packages', 'inclusionOptions'));
     }
 
     public function store(PackageRequest $request): JsonResponse|RedirectResponse
@@ -53,11 +61,7 @@ class PackageController extends Controller
         return $this->respond($request, "“{$name}” deleted");
     }
 
-    /**
-     * Form fields + inclusions as text.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     private function attributes(PackageRequest $request): array
     {
         return [
