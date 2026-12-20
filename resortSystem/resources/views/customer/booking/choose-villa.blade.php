@@ -143,6 +143,33 @@
                 <a href="{{ route('booking.experiences') }}" class="cl-btn cl-btn--sand">Continue to experiences &rarr;</a>
             </div>
         </div>
+    @elseif ($recommended)
+        @php
+            $pickLabel = [
+                'recommended' => 'Recommended for',
+                'price' => 'Best price for',
+                'capacity' => 'Most space for',
+            ][$sort] . ' ' . $guestsLabel;
+        @endphp
+        <div class="cl-selection-bar cl-selection-bar--suggest" aria-label="{{ $pickLabel }}">
+            <div class="cl-container cl-selection-inner">
+                <div class="cl-selection-info">
+                    <span class="cl-eyebrow cl-eyebrow--light">{{ $pickLabel }}</span>
+                    <span class="cl-selection-name">{{ $recommended->accommodation_name }}</span>
+                    <span>Sleeps {{ $recommended->capacity }} &middot; &#8369;{{ number_format($recommended->price_per_night) }} / night &middot; {{ $nightsLabel }}</span>
+                </div>
+                <div class="cl-selection-total">
+                    <span class="cl-eyebrow cl-eyebrow--light">Villa total</span>
+                    <span class="cl-selection-price">&#8369;{{ number_format($recommended->price_per_night * $nights) }}</span>
+                </div>
+                <form action="{{ route('booking.select-villa') }}" method="POST">
+                    @csrf
+                    <input type="hidden" name="accommodation_id" value="{{ $recommended->accommodation_id }}">
+                    <input type="hidden" name="sort" value="{{ $sort }}">
+                    <button type="submit" class="cl-btn cl-btn--sand">Select this villa</button>
+                </form>
+            </div>
+        </div>
     @endif
 @endsection
 

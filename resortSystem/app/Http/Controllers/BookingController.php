@@ -79,12 +79,21 @@ class BookingController extends Controller
         $guests = $booking['adults'] + $booking['children'];
         $nights = $this->nights($booking);
         $sort = $request->input('sort', 'recommended');
+        if (! in_array($sort, ['recommended', 'price', 'capacity'], true)) {
+            $sort = 'recommended';
+        }
 
         $totalVillas = Accommodation::bookable()->count();
 
         $villas = Accommodation::query()
             ->bookable()
             ->where('capacity', '>=', $guests)
+            ->when($sort === 'recommended', function ($query) use ($guests) {
+                // best fit: group meets the villa's minimum, then the snuggest, then the cheapest
+                $query->orderByRaw('CASE WHEN min_guests <= ? THEN 0 ELSE 1 END', [$guests])
+                    ->orderBy('capacity')
+                    ->orderBy('price_per_night');
+            })
             ->when($sort === 'price', function ($query) {
                 $query->orderBy('price_per_night');
             })
@@ -96,7 +105,10 @@ class BookingController extends Controller
 
         $selected = $villas->firstWhere('accommodation_id', $booking['accommodation_id'] ?? null);
 
-        return view('customer.booking.choose-villa', compact('booking', 'villas', 'totalVillas', 'guests', 'nights', 'sort', 'selected'));
+        // top pick for the current sort, offered in the footer until a villa is chosen
+        $recommended = $villas->first();
+
+        return view('customer.booking.choose-villa', compact('booking', 'villas', 'totalVillas', 'guests', 'nights', 'sort', 'selected', 'recommended'));
     }
 
     public function selectVilla(Request $request)

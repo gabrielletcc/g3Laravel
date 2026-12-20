@@ -714,6 +714,8 @@ textarea.cl-input { resize: vertical; min-height: 120px; line-height: 1.6; }
 .cl-selection-total { display: flex; flex-direction: column; align-items: flex-end; }
 .cl-selection-total .cl-eyebrow { margin: 0; }
 .cl-selection-price { font-family: var(--serif); font-size: 30px; line-height: 1.1; }
+.cl-selection-bar--suggest .cl-selection-info { flex-direction: column; align-items: flex-start; gap: 4px; }
+.cl-selection-bar--suggest .cl-selection-info .cl-eyebrow { margin: 0; }
 
 /* ---------- Booking: checkout layout ---------- */
 .cl-checkout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(28px, 4vw, 56px); align-items: start; }
